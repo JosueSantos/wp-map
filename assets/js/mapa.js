@@ -21,6 +21,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const quickFilterBtns = Array.from(containerEl.querySelectorAll("[data-quick-filter]"));
     const toggleFiltrosBtn = containerEl.querySelector("[data-toggle-filtros]");
     const viewModeBtns = Array.from(containerEl.querySelectorAll("[data-view-mode]"));
+    const exportarCsvBtn = document.getElementById("mapa-exportar-csv");
     const listaLocaisEl = document.getElementById("mapa-lista-locais");
     const filtrosFixosEl = containerEl.querySelector("[data-filtros-fixo]");
     const filtrosCompletos = containerEl.dataset.filtrosCompletos === "1";
@@ -97,6 +98,10 @@ document.addEventListener("DOMContentLoaded", async function () {
         const numeroSemana = evento?.numero_semana ? String(evento.numero_semana) : '';
 
         if (frequencia === 'missa_dominical') return 'Missa Dominical';
+        if (frequencia === 'anual' && tituloPadraoAtividade(evento) === 'Missa') {
+            if (diaMes === '25' && String(evento?.mes) === '12') return 'Missa de Natal';
+            if (diaMes === '24' && String(evento?.mes) === '12') return 'Missa de Véspera de Natal';
+        }
         if (frequencia === 'mensal') return diaMes ? `Todo dia ${diaMes}` : 'Mensal';
         if (frequencia === 'numero_semana') return (numeroSemana && diaSemana) ? `${numeroSemana}ª ${diaSemana} do mês` : 'Por número da semana';
         if (frequencia === 'anual') return (diaMes && mes) ? `Todo dia ${diaMes} de ${mes}` : 'Anual';
@@ -124,6 +129,10 @@ document.addEventListener("DOMContentLoaded", async function () {
             : [];
 
         if (frequencia === 'missa_dominical') return ['Domingo'];
+        if (frequencia === 'anual' && tituloPadraoAtividade(evento) === 'Missa') {
+            if (String(evento?.dia_mes) === '25' && String(evento?.mes) === '12') return ['Missa de Natal'];
+            if (String(evento?.dia_mes) === '24' && String(evento?.mes) === '12') return ['Missa de Véspera de Natal'];
+        }
 
         if (frequencia === 'semanal') {
             const diasSemana = dias.length
@@ -898,6 +907,39 @@ document.addEventListener("DOMContentLoaded", async function () {
         atualizarEstadoSelecaoLista();
     }
 
+    function exportarListaCsv() {
+        const escaparCsv = (valor) => {
+            const texto = String(valor ?? '');
+            const valorSeguro = /^[\t\r ]*[=+\-@]/.test(texto) ? `'${texto}` : texto;
+            return `"${valorSeguro.replace(/"/g, '""')}"`;
+        };
+        const linhas = [
+            ['Local', 'Endereço', 'Atividades e horários'],
+            ...state.comunidades.map((comunidade) => {
+                const atividades = (Array.isArray(comunidade.eventos) ? comunidade.eventos : []).map((evento) => {
+                    const titulo = String(evento.titulo_base || evento.titulo || tituloPadraoAtividade(evento));
+                    const recorrencia = labelsRecorrenciaAtividade(evento).join(', ');
+                    return [titulo, recorrencia, formatarIntervaloEvento(evento)].filter(Boolean).join(' — ');
+                });
+                return [comunidade.nome || '', comunidade.endereco || '', atividades.join('\n')];
+            }),
+        ];
+        const conteudo = '\uFEFF' + linhas.map((linha) => linha.map(escaparCsv).join(';')).join('\r\n');
+        const arquivo = new Blob([conteudo], { type: 'text/csv;charset=utf-8' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(arquivo);
+        const data = new Date().toLocaleDateString('sv-SE');
+        const filtroNatal = String(filtroEventoPeriodoEl?.value || '').startsWith('natal|');
+
+        link.href = url;
+        link.download = `${filtroNatal ? 'missas-de-natal' : 'locais-do-mapa'}-${data}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+
     function atualizarModoVisualizacao() {
         const mostrarMapa = state.viewMode === 'mapa';
         if (mapaEl) mapaEl.hidden = !mostrarMapa;
@@ -961,6 +1003,21 @@ document.addEventListener("DOMContentLoaded", async function () {
         sincronizarFiltrosEventoPeriodo();
         atualizarCampoDataFiltro();
         carregarComunidades();
+    }
+
+    function aplicarFiltroMissasNatal(recarregar = true) {
+        if (!filtroEventoPeriodoEl) return;
+        limparFiltrosExceto();
+        const opcaoNatal = Array.from(filtroEventoPeriodoEl.options || []).find((option) => String(option.value || '').startsWith('natal|'));
+        if (opcaoNatal) filtroEventoPeriodoEl.value = opcaoNatal.value;
+        sincronizarFiltrosEventoPeriodo();
+        atualizarCampoDataFiltro();
+        state.viewMode = 'lista';
+        state.paginaAtual = 1;
+        state.quickFilterAtivo = '';
+        quickFilterBtns.forEach((btn) => btn.classList.remove('is-active'));
+        atualizarModoVisualizacao();
+        if (recarregar) carregarComunidades();
     }
 
     async function carregarComunidades() {
@@ -1051,12 +1108,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         const opcoes = [{ value: '|', label: 'Todas as atividades' }];
 
-        const missa = mapTipos['missa'];
+        const missa = mapTipos['missa'] || Object.values(mapTipos).find((tipo) => String(tipo?.slug || '').toLowerCase().includes('missa'));
         if (missa) {
             opcoes.push({ value: `hoje|${missa.slug}`, label: 'Missa hoje' });
             opcoes.push({ value: `semana|${missa.slug}`, label: 'Missa esta semana' });
             if (filtrosCompletos) opcoes.push({ value: `data|${missa.slug}`, label: 'Missa data específica' });
         }
+        opcoes.push({ value: `natal|${missa?.slug || 'missa'}`, label: 'Missas de Natal (24 e 25 de dezembro)' });
 
         const confissao = mapTipos['confissao'] || mapTipos['confissão'];
         if (confissao) {
@@ -1265,6 +1323,21 @@ document.addEventListener("DOMContentLoaded", async function () {
         carregarComunidades();
     });
 
+    exportarCsvBtn?.addEventListener("click", exportarListaCsv);
+
+    window.addEventListener('cc:mapa-filtrar-natal', () => {
+        aplicarFiltroMissasNatal();
+        containerEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element)) return;
+        const cta = event.target.closest('[data-cc-mapa-filtro="natal"]');
+        if (!cta || !document.getElementById('mapa-igrejas')) return;
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent('cc:mapa-filtrar-natal'));
+    });
+
     limparBtn?.addEventListener("click", () => {
         limparFiltrosExceto();
         carregarComunidades();
@@ -1303,6 +1376,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     atualizarModoVisualizacao();
 
     await carregarFiltros();
+    if (new URLSearchParams(window.location.search).get('cc_filtro') === 'natal') {
+        aplicarFiltroMissasNatal(false);
+    }
     atualizarCampoDataFiltro();
     await requestUserLocationIfNeeded();
     await carregarComunidades();

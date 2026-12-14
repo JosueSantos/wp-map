@@ -10,6 +10,8 @@ Cada evento possui o meta `frequencia`, com um dos valores:
 - `mensal`
 - `numero_semana`
 - `anual`
+- `missa_natal` (formulário; persistido como `anual`, dia 25, mês 12)
+- `missa_vespera_natal` (formulário; persistido como `anual`, dia 24, mês 12)
 
 Campos auxiliares por frequência:
 
@@ -43,6 +45,7 @@ A rota `/wp-json/mapa/v1/comunidades` aceita:
 - `periodo=hoje`: considera a data atual.
 - `periodo=semana`: considera os próximos 7 dias da semana corrente (segunda a domingo), retornando evento se houver ocorrência em qualquer dia.
 - `periodo=data&data=YYYY-MM-DD`: considera a data selecionada.
+- `periodo=natal`: considera somente eventos anuais cadastrados para 24 ou 25 de dezembro. O CTA usa também `tipo_evento=missa`.
 
 Além disso, os filtros `tipo_evento`, `tipo_comunidade` e `tag` continuam aplicados normalmente.
 
@@ -56,6 +59,12 @@ Além disso, os filtros `tipo_evento`, `tipo_comunidade` e `tag` continuam aplic
   - `frequencia=numero_semana`, `numero_semana=2`, `dia_semana=2`
 - **Todo dia 4 de outubro**:
   - `frequencia=anual`, `dia_mes=4`, `mes=10`
+- **Missa de Natal**:
+  - no formulário, selecione `Missa de Natal`; os metadados persistidos serão `frequencia=anual`, `dia_mes=25`, `mes=12`.
+- **Missa de Véspera de Natal**:
+  - no formulário, selecione `Missa de Véspera de Natal`; os metadados persistidos serão `frequencia=anual`, `dia_mes=24`, `mes=12`.
+
+O mapa aceita o shortcode `[cta_missas_natal]` para exibir um botão que aplica o filtro de Natal e abre a aba de lista. Por padrão, o botão aponta para `/mapa-comunidades/`; use `[cta_missas_natal url_mapa="/minha-pagina-do-mapa/"]` para alterar o destino. O mapa também inclui o botão **Exportar CSV**, que exporta todos os locais atualmente filtrados, com endereço, atividade e horário.
 
 ## Observações de manutenção
 

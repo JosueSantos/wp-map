@@ -40,3 +40,27 @@ function cc_mapa_shortcode($atts) {
 }
 
 add_shortcode('mapa_igrejas', 'cc_mapa_shortcode');
+
+function cc_missas_natal_cta_shortcode($atts) {
+    $atts = shortcode_atts([
+        'url_mapa' => home_url('/mapa-comunidades/'),
+        'texto' => 'Veja a lista de Missas de Natal',
+    ], $atts, 'cta_missas_natal');
+
+    $url_mapa = esc_url_raw($atts['url_mapa']);
+    if ($url_mapa === '') {
+        return '';
+    }
+
+    wp_enqueue_style('cc-mapa-css', CC_URL . 'assets/css/mapa.css', [], filemtime(CC_PATH . 'assets/css/mapa.css'));
+
+    $url_mapa = add_query_arg('cc_filtro', 'natal', $url_mapa) . '#mapa-igrejas';
+
+    return sprintf(
+        '<a class="cc-cta-missas-natal" href="%1$s" data-cc-mapa-filtro="natal">%2$s</a>',
+        esc_url($url_mapa),
+        esc_html($atts['texto'])
+    );
+}
+
+add_shortcode('cta_missas_natal', 'cc_missas_natal_cta_shortcode');

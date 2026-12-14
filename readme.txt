@@ -18,6 +18,12 @@ Plugin que cadastra igrejas e exibe um mapa interativo com seus endereços, hor�
 O **Mapa de Igrejas** permite cadastrar informações de igrejas (nome, endereço, latitude/longitude, horários de Missa e redes sociais) diretamente no WordPress.
 Esses dados são exibidos em um mapa interativo baseado no [Leaflet](https://leafletjs.com/), integrado ao OpenStreetMap.
 
+== Shortcodes ==
+
+[mapa_igrejas] exibe o mapa. [cta_missas_natal] exibe um botão para filtrar Missas de Natal (24 e 25 de dezembro) e abrir a aba Lista. Quando o mapa estiver em outra página, personalize o destino com [cta_missas_natal url_mapa="/minha-pagina-do-mapa/"].
+
+O mapa inclui o botão **Exportar CSV**, que exporta os locais filtrados com endereço, atividade e horário.
+
 == Credits ==
 
 Inspirado no projeto [Católico Cristão](https://catolicocristao.github.io/).

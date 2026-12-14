@@ -5,7 +5,7 @@
 // Retorna a lista de Comunidades
 //
 // Parametros
-// periodo string [hoje, semana, data]
+// periodo string [hoje, semana, data, natal]
 // tipo_evento string [missa, confissão ...]
 // tipo_comunidade string [paroquia, capela, independente]
 // lat integer coordenada geografica
@@ -730,6 +730,12 @@ function cc_evento_ocorre_no_periodo($evento_id, $periodo = 'hoje', $data_param 
             if (cc_evento_ocorre_em_data($frequencia, $evento_id, $dia)) return true;
         }
         return false;
+    }
+
+    if ($periodo === 'natal') {
+        return $frequencia === 'anual'
+            && (int) get_post_meta($evento_id, 'mes', true) === 12
+            && in_array((int) get_post_meta($evento_id, 'dia_mes', true), [24, 25], true);
     }
 
     return cc_evento_ocorre_em_data($frequencia, $evento_id, $data_base);

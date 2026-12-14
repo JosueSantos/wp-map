@@ -19,6 +19,24 @@
     background: #fff;
 }
 
+.cc-cta-missas-natal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: .75rem 1.25rem;
+    border-radius: .75rem;
+    background: #1d4ed8;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.cc-cta-missas-natal:hover,
+.cc-cta-missas-natal:focus {
+    background: #1e40af;
+    color: #fff;
+}
+
 #mapa-igrejas .cc-mapa-topbar {
     display: grid;
     gap: .75rem;

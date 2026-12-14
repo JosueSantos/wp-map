@@ -298,6 +298,8 @@ function cc_api_formatar_frequencia_evento($frequencia, $dias_semana = [], $dia_
     $freq = sanitize_key((string) $frequencia);
 
     if ($freq === 'missa_dominical') return 'Missa Dominical';
+    if ($freq === 'missa_natal') return 'Missa de Natal';
+    if ($freq === 'missa_vespera_natal') return 'Missa de Véspera de Natal';
     if ($freq === 'mensal') return $dia_mes ? "Mensal (dia {$dia_mes})" : 'Mensal';
 
     if ($freq === 'numero_semana') {
@@ -376,10 +378,22 @@ function cc_api_salvar_eventos($comunidade_id, $eventos = []) {
             if (is_wp_error($evento_id)) continue;
         }
 
+        $frequencia_solicitada = sanitize_key($evt['frequencia'] ?? 'semanal');
+        $frequencias_especiais_natal = [
+            'missa_natal' => 25,
+            'missa_vespera_natal' => 24,
+        ];
+        $frequencia_titulo = $frequencia_solicitada;
+        if (isset($frequencias_especiais_natal[$frequencia_solicitada])) {
+            $frequencia = 'anual';
+        } else {
+            $frequencia = $frequencia_solicitada;
+        }
+
         $frequencias_validas = ['semanal', 'mensal', 'numero_semana', 'anual', 'missa_dominical'];
-        $frequencia = sanitize_key($evt['frequencia'] ?? 'semanal');
         if (!in_array($frequencia, $frequencias_validas, true)) {
             $frequencia = 'semanal';
+            $frequencia_titulo = $frequencia;
         }
 
         $dias_semana = [];
@@ -403,11 +417,20 @@ function cc_api_salvar_eventos($comunidade_id, $eventos = []) {
         if ($frequencia === 'missa_dominical') {
             $dias_semana = [0];
         }
+        if (isset($frequencias_especiais_natal[$frequencia_solicitada])) {
+            $dias_semana = [];
+        }
         $dia_semana = !empty($dias_semana) ? $dias_semana[0] : '';
 
-        $dia_mes = isset($evt['dia_mes']) && $evt['dia_mes'] !== '' ? max(1, min(31, (int) $evt['dia_mes'])) : '';
-        $numero_semana = isset($evt['numero_semana']) && $evt['numero_semana'] !== '' ? max(1, min(5, (int) $evt['numero_semana'])) : '';
-        $mes = isset($evt['mes']) && $evt['mes'] !== '' ? max(1, min(12, (int) $evt['mes'])) : '';
+        $dia_mes = isset($frequencias_especiais_natal[$frequencia_solicitada])
+            ? $frequencias_especiais_natal[$frequencia_solicitada]
+            : (isset($evt['dia_mes']) && $evt['dia_mes'] !== '' ? max(1, min(31, (int) $evt['dia_mes'])) : '');
+        $numero_semana = isset($frequencias_especiais_natal[$frequencia_solicitada])
+            ? ''
+            : (isset($evt['numero_semana']) && $evt['numero_semana'] !== '' ? max(1, min(5, (int) $evt['numero_semana'])) : '');
+        $mes = isset($frequencias_especiais_natal[$frequencia_solicitada])
+            ? 12
+            : (isset($evt['mes']) && $evt['mes'] !== '' ? max(1, min(12, (int) $evt['mes'])) : '');
         $horario_legado = sanitize_text_field($evt['horario'] ?? '');
         $horario_inicio = sanitize_text_field($evt['horario_inicio'] ?? '');
         $horario_fim = sanitize_text_field($evt['horario_fim'] ?? '');
@@ -419,7 +442,7 @@ function cc_api_salvar_eventos($comunidade_id, $eventos = []) {
             }
         }
         $horario = cc_api_formatar_intervalo_horario($horario_inicio, $horario_fim);
-        $titulo_evento = cc_api_gerar_titulo_evento_dinamico($titulo_base, $frequencia, $dias_semana, $dia_mes, $numero_semana, $mes, $horario);
+        $titulo_evento = cc_api_gerar_titulo_evento_dinamico($titulo_base, $frequencia_titulo, $dias_semana, $dia_mes, $numero_semana, $mes, $horario);
 
         update_post_meta($evento_id, 'comunidade_id', $comunidade_id);
         update_post_meta($evento_id, 'frequencia', $frequencia);

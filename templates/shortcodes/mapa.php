@@ -84,6 +84,7 @@
                     <div class="cc-view-toggle" role="group" aria-label="Visualização">
                         <button type="button" class="cc-view-btn is-active" data-view-mode="mapa"><i class="bi bi-geo-alt-fill"></i><span>Mapa</span></button>
                         <button type="button" class="cc-view-btn" data-view-mode="lista"><i class="bi bi-list-ul"></i><span>Lista</span></button>
+                        <button type="button" class="cc-view-btn cc-exportar-csv" id="mapa-exportar-csv" aria-label="Exportar lista atual para CSV"><i class="bi bi-download"></i><span>Exportar CSV</span></button>
                     </div>
                     <div class="cc-overlay-panels cc-overlay-panels--floating">
                     </div>
