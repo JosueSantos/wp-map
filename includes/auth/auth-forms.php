@@ -136,32 +136,26 @@ function cc_handle_custom_auth_forms() {
 
     if ($action === 'forgot_password') {
         if (!isset($_POST['cc_forgot_password_nonce']) || !wp_verify_nonce($_POST['cc_forgot_password_nonce'], 'cc_forgot_password')) {
-            $reference = substr(str_replace('-', '', wp_generate_uuid4()), 0, 12);
-            cc_log_password_reset_attempt($reference, 'form_nonce_invalid');
+            cc_log_password_reset_attempt('form_nonce_invalid');
             $redirect_url = cc_get_auth_page_url('esqueci-senha', '/esqueci-senha');
-            wp_safe_redirect(add_query_arg([
-                'cc_auth_notice' => 'forgot_session',
-                'cc_auth_reference' => $reference,
-            ], $redirect_url));
+            wp_safe_redirect(add_query_arg('cc_auth_notice', 'forgot_session', $redirect_url));
             exit;
         }
 
         $email = sanitize_email($_POST['email'] ?? '');
         $redirect_url = cc_get_auth_page_url('esqueci-senha', '/esqueci-senha');
         $notice = 'forgot_sent';
-        $reference = '';
 
         if (!$email || !is_email($email)) {
             $notice = 'forgot_error';
         } else {
-            $reference = substr(str_replace('-', '', wp_generate_uuid4()), 0, 12);
             $user = get_user_by('email', $email);
             if (!$user) {
-                cc_log_password_reset_attempt($reference, 'account_not_found');
+                cc_log_password_reset_attempt('account_not_found');
             } else {
                 $key = get_password_reset_key($user);
                 if (is_wp_error($key)) {
-                    cc_log_password_reset_attempt($reference, 'key_generation_failed', $key->get_error_code());
+                    cc_log_password_reset_attempt('key_generation_failed', $key->get_error_code());
                 } else {
                     $reset_url = add_query_arg([
                         'login' => $user->user_login,
@@ -175,19 +169,15 @@ function cc_handle_custom_auth_forms() {
                     );
 
                     if (wp_mail($user->user_email, __('Redefinição de senha - Mapa', 'cadastro-comunidades'), $message)) {
-                        cc_log_password_reset_attempt($reference, 'mail_accepted_by_wordpress');
+                        cc_log_password_reset_attempt('mail_accepted_by_wordpress');
                     } else {
-                        cc_log_password_reset_attempt($reference, 'mail_send_failed');
+                        cc_log_password_reset_attempt('mail_send_failed');
                     }
                 }
             }
         }
 
-        $redirect_args = ['cc_auth_notice' => $notice];
-        if ($reference) {
-            $redirect_args['cc_auth_reference'] = $reference;
-        }
-        wp_safe_redirect(add_query_arg($redirect_args, $redirect_url));
+        wp_safe_redirect(add_query_arg('cc_auth_notice', $notice, $redirect_url));
         exit;
     }
 
@@ -269,10 +259,9 @@ function cc_handle_custom_auth_forms() {
 }
 add_action('init', 'cc_handle_custom_auth_forms');
 
-function cc_log_password_reset_attempt($reference, $stage, $error_code = '') {
+function cc_log_password_reset_attempt($stage, $error_code = '') {
     $entry = sprintf(
-        '[cadastro-comunidades] password_reset reference=%s stage=%s',
-        sanitize_key($reference),
+        '[cadastro-comunidades] password_reset stage=%s',
         sanitize_key($stage)
     );
 

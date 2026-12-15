@@ -144,4 +144,4 @@ O mapa também oferece **Exportar CSV**, incluindo todos os locais do resultado 
 
 ## Diagnóstico de recuperação de senha
 
-Se o link não chegar, a tela informa um código de atendimento. Procure esse código nos logs de erro do PHP/servidor e verifique o campo `stage` para identificar a etapa que falhou. O registro não inclui o e-mail do usuário. O estágio `mail_accepted_by_wordpress` significa que o WordPress aceitou o envio, mas não confirma a entrega; nesse caso, verifique também os registros do serviço de e-mail/SMTP.
+Se o link não chegar, verifique nos logs de erro do PHP/servidor o campo `stage` das entradas `password_reset`. Os registros não incluem o e-mail do usuário. O estágio `mail_accepted_by_wordpress` significa que o WordPress aceitou o envio, mas não confirma a entrega; nesse caso, verifique também os registros do serviço de e-mail/SMTP.
