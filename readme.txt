@@ -20,7 +20,7 @@ Esses dados são exibidos em um mapa interativo baseado no [Leaflet](https://lea
 
 == Shortcodes ==
 
-[mapa_igrejas] exibe o mapa. [cta_missas_natal] exibe um botão para filtrar Missas de Natal (24 e 25 de dezembro) e abrir a aba Lista. Quando o mapa estiver em outra página, personalize o destino com [cta_missas_natal url_mapa="/minha-pagina-do-mapa/"].
+[mapa_igrejas] exibe o mapa. [cta_missas_natal] exibe o botão "Missas de Natal e Fim de Ano", que filtra as missas de 24, 25 e 31 de dezembro e 1º de janeiro e abre a aba Lista. Quando houver missas cadastradas em 1º de janeiro, essa data também aparece como opção do filtro. Quando o mapa estiver em outra página, personalize o destino com [cta_missas_natal url_mapa="/minha-pagina-do-mapa/"].
 
 O mapa inclui o botão **Exportar CSV**, que exporta os locais filtrados com endereço, atividade e horário.
 

@@ -298,8 +298,9 @@ function cc_api_formatar_frequencia_evento($frequencia, $dias_semana = [], $dia_
     $freq = sanitize_key((string) $frequencia);
 
     if ($freq === 'missa_dominical') return 'Missa Dominical';
-    if ($freq === 'missa_natal') return 'Missa de Natal';
-    if ($freq === 'missa_vespera_natal') return 'Missa de Véspera de Natal';
+    if ($freq === 'missa_natal') return 'Missa de Natal (25/12)';
+    if ($freq === 'missa_vespera_natal') return 'Missa de Véspera de Natal (24/12)';
+    if ($freq === 'missa_ano_novo') return 'Missa de Ano Novo (31/12)';
     if ($freq === 'mensal') return $dia_mes ? "Mensal (dia {$dia_mes})" : 'Mensal';
 
     if ($freq === 'numero_semana') {
@@ -379,12 +380,13 @@ function cc_api_salvar_eventos($comunidade_id, $eventos = []) {
         }
 
         $frequencia_solicitada = sanitize_key($evt['frequencia'] ?? 'semanal');
-        $frequencias_especiais_natal = [
+        $frequencias_especiais_missa = [
             'missa_natal' => 25,
             'missa_vespera_natal' => 24,
+            'missa_ano_novo' => 31,
         ];
         $frequencia_titulo = $frequencia_solicitada;
-        if (isset($frequencias_especiais_natal[$frequencia_solicitada])) {
+        if (isset($frequencias_especiais_missa[$frequencia_solicitada])) {
             $frequencia = 'anual';
         } else {
             $frequencia = $frequencia_solicitada;
@@ -417,18 +419,18 @@ function cc_api_salvar_eventos($comunidade_id, $eventos = []) {
         if ($frequencia === 'missa_dominical') {
             $dias_semana = [0];
         }
-        if (isset($frequencias_especiais_natal[$frequencia_solicitada])) {
+        if (isset($frequencias_especiais_missa[$frequencia_solicitada])) {
             $dias_semana = [];
         }
         $dia_semana = !empty($dias_semana) ? $dias_semana[0] : '';
 
-        $dia_mes = isset($frequencias_especiais_natal[$frequencia_solicitada])
-            ? $frequencias_especiais_natal[$frequencia_solicitada]
+        $dia_mes = isset($frequencias_especiais_missa[$frequencia_solicitada])
+            ? $frequencias_especiais_missa[$frequencia_solicitada]
             : (isset($evt['dia_mes']) && $evt['dia_mes'] !== '' ? max(1, min(31, (int) $evt['dia_mes'])) : '');
-        $numero_semana = isset($frequencias_especiais_natal[$frequencia_solicitada])
+        $numero_semana = isset($frequencias_especiais_missa[$frequencia_solicitada])
             ? ''
             : (isset($evt['numero_semana']) && $evt['numero_semana'] !== '' ? max(1, min(5, (int) $evt['numero_semana'])) : '');
-        $mes = isset($frequencias_especiais_natal[$frequencia_solicitada])
+        $mes = isset($frequencias_especiais_missa[$frequencia_solicitada])
             ? 12
             : (isset($evt['mes']) && $evt['mes'] !== '' ? max(1, min(12, (int) $evt['mes'])) : '');
         $horario_legado = sanitize_text_field($evt['horario'] ?? '');

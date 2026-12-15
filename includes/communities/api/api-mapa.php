@@ -5,7 +5,7 @@
 // Retorna a lista de Comunidades
 //
 // Parametros
-// periodo string [hoje, semana, data, natal]
+// periodo string [hoje, semana, data, natal, ano_novo]
 // tipo_evento string [missa, confissão ...]
 // tipo_comunidade string [paroquia, capela, independente]
 // lat integer coordenada geografica
@@ -207,6 +207,7 @@ function cc_api_mapa_filtros() {
 
     $eventos_vinculados = array_values(array_filter(array_map('intval', $eventos), 'cc_mapa_evento_tem_comunidade_publicada'));
     $tipo_evento_slugs_com_eventos = [];
+    $tem_missas_ano_novo = false;
 
     foreach ($eventos_vinculados as $evento_id) {
         $slugs_evento = wp_get_post_terms($evento_id, 'tipo_evento', ['fields' => 'slugs']);
@@ -214,6 +215,14 @@ function cc_api_mapa_filtros() {
             $slug_evento = sanitize_title((string) $slug_evento);
             if ($slug_evento !== '') {
                 $tipo_evento_slugs_com_eventos[$slug_evento] = true;
+                if (
+                    cc_mapa_tipo_evento_corresponde($slug_evento, 'missa')
+                    && get_post_meta($evento_id, 'frequencia', true) === 'anual'
+                    && (int) get_post_meta($evento_id, 'dia_mes', true) === 1
+                    && (int) get_post_meta($evento_id, 'mes', true) === 1
+                ) {
+                    $tem_missas_ano_novo = true;
+                }
             }
         }
     }
@@ -327,6 +336,7 @@ function cc_api_mapa_filtros() {
         'tipos_evento' => $lista_tipos_evento,
         'tipos_comunidade' => $lista_tipos_comunidade,
         'tags' => $lista_tags,
+        'tem_missas_ano_novo' => $tem_missas_ano_novo,
     ]);
 }
 
@@ -734,8 +744,18 @@ function cc_evento_ocorre_no_periodo($evento_id, $periodo = 'hoje', $data_param 
 
     if ($periodo === 'natal') {
         return $frequencia === 'anual'
-            && (int) get_post_meta($evento_id, 'mes', true) === 12
-            && in_array((int) get_post_meta($evento_id, 'dia_mes', true), [24, 25], true);
+            && (
+                ((int) get_post_meta($evento_id, 'mes', true) === 12
+                    && in_array((int) get_post_meta($evento_id, 'dia_mes', true), [24, 25, 31], true))
+                || ((int) get_post_meta($evento_id, 'mes', true) === 1
+                    && (int) get_post_meta($evento_id, 'dia_mes', true) === 1)
+            );
+    }
+
+    if ($periodo === 'ano_novo') {
+        return $frequencia === 'anual'
+            && (int) get_post_meta($evento_id, 'mes', true) === 1
+            && (int) get_post_meta($evento_id, 'dia_mes', true) === 1;
     }
 
     return cc_evento_ocorre_em_data($frequencia, $evento_id, $data_base);

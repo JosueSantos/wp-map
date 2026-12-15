@@ -85,7 +85,7 @@ Estrutura:
 | observacao | string | Observações |
 | tipo_evento | taxonomy | Missa, Confissão, etc |
 
-No cadastro de atividades do tipo **Missa**, também é possível selecionar **Missa de Natal** e **Missa de Véspera de Natal**. Esses tipos são persistidos como frequência anual nos dias 25 e 24 de dezembro, respectivamente.
+No cadastro de atividades do tipo **Missa**, também é possível selecionar **Missa de Véspera de Natal (24/12)**, **Missa de Natal (25/12)** e **Missa de Ano Novo (31/12)**. Esses tipos são persistidos como frequência anual nas respectivas datas.
 
 ## Relacionamentos
 
@@ -112,7 +112,7 @@ GET /comunidades
 
 | Campo | Tipo | Descrição |
 |------|------|-----------|
-| periodo | string | hoje, semana, data, natal |
+| periodo | string | hoje, semana, data, natal, ano_novo |
 | data | string | Data no formato YYYY-MM-DD (obrigatória quando `periodo=data`) |
 | tipo_evento | string | [missa, confissão ...] |
 | tipo_comunidade | string | [paroquia, capela, independente] |
@@ -126,7 +126,7 @@ GET /comunidades
 ### Shortcodes do mapa
 
 - `[mapa_igrejas]`: exibe o mapa e os filtros de comunidades.
-- `[cta_missas_natal]`: exibe o botão **Veja a lista de Missas de Natal**. Ao ser usado na mesma página do mapa, aplica o filtro de 24 e 25 de dezembro e abre a aba Lista. Se o mapa estiver em outra página, o botão navega para `/mapa-comunidades/`; personalize o destino com `[cta_missas_natal url_mapa="/minha-pagina-do-mapa/"]`.
+- `[cta_missas_natal]`: exibe o botão **Missas de Natal e Fim de Ano**. Ao ser usado na mesma página do mapa, aplica o filtro de 24, 25 e 31 de dezembro e 1º de janeiro e abre a aba Lista. O filtro de 1º de janeiro também aparece nas opções do mapa quando houver missas cadastradas nessa data. Se o mapa estiver em outra página, o botão navega para `/mapa-comunidades/`; personalize o destino com `[cta_missas_natal url_mapa="/minha-pagina-do-mapa/"]`.
 
 O mapa também oferece **Exportar CSV**, incluindo todos os locais do resultado filtrado, seus endereços e atividades/horários.
 

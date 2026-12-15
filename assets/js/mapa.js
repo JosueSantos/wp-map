@@ -99,8 +99,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (frequencia === 'missa_dominical') return 'Missa Dominical';
         if (frequencia === 'anual' && tituloPadraoAtividade(evento) === 'Missa') {
-            if (diaMes === '25' && String(evento?.mes) === '12') return 'Missa de Natal';
-            if (diaMes === '24' && String(evento?.mes) === '12') return 'Missa de Véspera de Natal';
+            if (diaMes === '25' && String(evento?.mes) === '12') return 'Missa de Natal (25/12)';
+            if (diaMes === '24' && String(evento?.mes) === '12') return 'Missa de Véspera de Natal (24/12)';
+            if (diaMes === '31' && String(evento?.mes) === '12') return 'Missa de Ano Novo (31/12)';
         }
         if (frequencia === 'mensal') return diaMes ? `Todo dia ${diaMes}` : 'Mensal';
         if (frequencia === 'numero_semana') return (numeroSemana && diaSemana) ? `${numeroSemana}ª ${diaSemana} do mês` : 'Por número da semana';
@@ -130,8 +131,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (frequencia === 'missa_dominical') return ['Domingo'];
         if (frequencia === 'anual' && tituloPadraoAtividade(evento) === 'Missa') {
-            if (String(evento?.dia_mes) === '25' && String(evento?.mes) === '12') return ['Missa de Natal'];
-            if (String(evento?.dia_mes) === '24' && String(evento?.mes) === '12') return ['Missa de Véspera de Natal'];
+            if (String(evento?.dia_mes) === '25' && String(evento?.mes) === '12') return ['Missa de Natal (25/12)'];
+            if (String(evento?.dia_mes) === '24' && String(evento?.mes) === '12') return ['Missa de Véspera de Natal (24/12)'];
+            if (String(evento?.dia_mes) === '31' && String(evento?.mes) === '12') return ['Missa de Ano Novo (31/12)'];
         }
 
         if (frequencia === 'semanal') {
@@ -929,10 +931,10 @@ document.addEventListener("DOMContentLoaded", async function () {
         const link = document.createElement('a');
         const url = URL.createObjectURL(arquivo);
         const data = new Date().toLocaleDateString('sv-SE');
-        const filtroNatal = String(filtroEventoPeriodoEl?.value || '').startsWith('natal|');
+        const filtroNatal = ['natal|', 'ano_novo|'].some((prefixo) => String(filtroEventoPeriodoEl?.value || '').startsWith(prefixo));
 
         link.href = url;
-        link.download = `${filtroNatal ? 'missas-de-natal' : 'locais-do-mapa'}-${data}.csv`;
+        link.download = `${filtroNatal ? 'missas-de-natal-e-fim-de-ano' : 'locais-do-mapa'}-${data}.csv`;
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -1098,7 +1100,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         select.innerHTML = opts.join("");
     }
 
-    function preencherFiltroEventoPeriodo(tiposEvento) {
+    function preencherFiltroEventoPeriodo(tiposEvento, temMissasAnoNovo = false) {
         if (!filtroEventoPeriodoEl) return;
 
         const mapTipos = {};
@@ -1114,7 +1116,10 @@ document.addEventListener("DOMContentLoaded", async function () {
             opcoes.push({ value: `semana|${missa.slug}`, label: 'Missa esta semana' });
             if (filtrosCompletos) opcoes.push({ value: `data|${missa.slug}`, label: 'Missa data específica' });
         }
-        opcoes.push({ value: `natal|${missa?.slug || 'missa'}`, label: 'Missas de Natal (24 e 25 de dezembro)' });
+        opcoes.push({ value: `natal|${missa?.slug || 'missa'}`, label: 'Missas de Natal e Fim de Ano' });
+        if (missa && temMissasAnoNovo) {
+            opcoes.push({ value: `ano_novo|${missa.slug}`, label: 'Missas de Ano Novo (01/01)' });
+        }
 
         const confissao = mapTipos['confissao'] || mapTipos['confissão'];
         if (confissao) {
@@ -1151,7 +1156,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             const res = await fetch(API_FILTROS_URL);
             const filtros = await res.json();
 
-            preencherFiltroEventoPeriodo(filtros.tipos_evento || []);
+            preencherFiltroEventoPeriodo(filtros.tipos_evento || [], filtros.tem_missas_ano_novo === true);
             selectToOption("filtro-tipo-comunidade", filtros.tipos_comunidade || [], "Todos os locais");
 
             const tagsPorTipo = {};

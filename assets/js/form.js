@@ -10,6 +10,7 @@ let tagsEventoCache = [];
 const FREQUENCIA_MISSA_DOMINICAL = 'missa_dominical';
 const FREQUENCIA_MISSA_NATAL = 'missa_natal';
 const FREQUENCIA_MISSA_VESPERA_NATAL = 'missa_vespera_natal';
+const FREQUENCIA_MISSA_ANO_NOVO = 'missa_ano_novo';
 
 document.addEventListener('DOMContentLoaded', async function () {
     mapaPrepararNovoCadastro();
@@ -659,8 +660,9 @@ function mapaGerarDescricaoFrequencia(frequencia, dias = [], diaMes = '', numero
     };
 
     if (frequencia === FREQUENCIA_MISSA_DOMINICAL) return 'Missa Dominical';
-    if (frequencia === FREQUENCIA_MISSA_NATAL) return 'Missa de Natal';
-    if (frequencia === FREQUENCIA_MISSA_VESPERA_NATAL) return 'Missa de Véspera de Natal';
+    if (frequencia === FREQUENCIA_MISSA_NATAL) return 'Missa de Natal (25/12)';
+    if (frequencia === FREQUENCIA_MISSA_VESPERA_NATAL) return 'Missa de Véspera de Natal (24/12)';
+    if (frequencia === FREQUENCIA_MISSA_ANO_NOVO) return 'Missa de Ano Novo (31/12)';
     if (frequencia === 'mensal') return diaMes ? `Mensal • dia ${diaMes}` : 'Mensal';
     if (frequencia === 'numero_semana') {
         const diaNumeroSemana = Array.isArray(dias) && dias.length ? diaMap[parseInt(dias[0], 10)] : '';
@@ -1194,8 +1196,9 @@ function renderFrequencias() {
 function mapaRenderCamposFrequencia(freq, grupo) {
     const opcoesFrequencia = `
         ${grupo === 'missa' ? `<option value="${FREQUENCIA_MISSA_DOMINICAL}" ${freq.frequencia === FREQUENCIA_MISSA_DOMINICAL ? 'selected' : ''}>Missa Dominical</option>` : ''}
-        ${grupo === 'missa' ? `<option value="${FREQUENCIA_MISSA_NATAL}" ${freq.frequencia === FREQUENCIA_MISSA_NATAL ? 'selected' : ''}>Missa de Natal</option>` : ''}
-        ${grupo === 'missa' ? `<option value="${FREQUENCIA_MISSA_VESPERA_NATAL}" ${freq.frequencia === FREQUENCIA_MISSA_VESPERA_NATAL ? 'selected' : ''}>Missa de Véspera de Natal</option>` : ''}
+        ${grupo === 'missa' ? `<option value="${FREQUENCIA_MISSA_VESPERA_NATAL}" ${freq.frequencia === FREQUENCIA_MISSA_VESPERA_NATAL ? 'selected' : ''}>Missa de Véspera de Natal (24/12)</option>` : ''}
+        ${grupo === 'missa' ? `<option value="${FREQUENCIA_MISSA_NATAL}" ${freq.frequencia === FREQUENCIA_MISSA_NATAL ? 'selected' : ''}>Missa de Natal (25/12)</option>` : ''}
+        ${grupo === 'missa' ? `<option value="${FREQUENCIA_MISSA_ANO_NOVO}" ${freq.frequencia === FREQUENCIA_MISSA_ANO_NOVO ? 'selected' : ''}>Missa de Ano Novo (31/12)</option>` : ''}
         <option value="semanal" ${freq.frequencia === 'semanal' ? 'selected' : ''}>Semanal</option>
         <option value="mensal" ${freq.frequencia === 'mensal' ? 'selected' : ''}>Mensal</option>
         <option value="numero_semana" ${freq.frequencia === 'numero_semana' ? 'selected' : ''}>Por número da semana</option>
@@ -1277,8 +1280,8 @@ function mapaRenderCamposDinamicos(row, freq, grupo) {
         return;
     }
 
-    if (tipo === FREQUENCIA_MISSA_NATAL || tipo === FREQUENCIA_MISSA_VESPERA_NATAL) {
-        freq.dia_mes = tipo === FREQUENCIA_MISSA_NATAL ? '25' : '24';
+    if ([FREQUENCIA_MISSA_NATAL, FREQUENCIA_MISSA_VESPERA_NATAL, FREQUENCIA_MISSA_ANO_NOVO].includes(tipo)) {
+        freq.dia_mes = tipo === FREQUENCIA_MISSA_NATAL ? '25' : (tipo === FREQUENCIA_MISSA_VESPERA_NATAL ? '24' : '31');
         freq.mes = '12';
         wrap.innerHTML = '<p class="sm:col-span-2 text-sm text-gray-600">Frequência anual fixa em dezembro.</p>';
         return;
@@ -1368,8 +1371,8 @@ function mapaLerFrequenciaInline(row, freq, grupo) {
         return { ok: true };
     }
 
-    if (tipo === FREQUENCIA_MISSA_NATAL || tipo === FREQUENCIA_MISSA_VESPERA_NATAL) {
-        freq.dia_mes = tipo === FREQUENCIA_MISSA_NATAL ? '25' : '24';
+    if ([FREQUENCIA_MISSA_NATAL, FREQUENCIA_MISSA_VESPERA_NATAL, FREQUENCIA_MISSA_ANO_NOVO].includes(tipo)) {
+        freq.dia_mes = tipo === FREQUENCIA_MISSA_NATAL ? '25' : (tipo === FREQUENCIA_MISSA_VESPERA_NATAL ? '24' : '31');
         freq.mes = '12';
         return { ok: true };
     }
@@ -1442,16 +1445,18 @@ function mapaAdicionarEventoPorGrupo(grupo, evento = null) {
 
     if (evento) {
         const frequenciaSalva = evento.frequencia || 'semanal';
-        const frequenciaNatal = grupo === 'missa' && frequenciaSalva === 'anual'
+        const frequenciaEspecial = grupo === 'missa' && frequenciaSalva === 'anual'
             ? (String(evento.dia_mes) === '25' && String(evento.mes) === '12'
                 ? FREQUENCIA_MISSA_NATAL
                 : (String(evento.dia_mes) === '24' && String(evento.mes) === '12'
                     ? FREQUENCIA_MISSA_VESPERA_NATAL
-                    : frequenciaSalva))
+                    : (String(evento.dia_mes) === '31' && String(evento.mes) === '12'
+                        ? FREQUENCIA_MISSA_ANO_NOVO
+                        : frequenciaSalva)))
             : frequenciaSalva;
         const freq = {
             id: evento.id || null,
-            frequencia: frequenciaNatal,
+            frequencia: frequenciaEspecial,
             dias: Array.isArray(evento.dias) ? evento.dias : (evento.dia !== undefined && evento.dia !== null && evento.dia !== '' ? [String(evento.dia)] : []),
             dia_mes: evento.dia_mes || '',
             numero_semana: evento.numero_semana || '',

@@ -44,7 +44,7 @@ add_shortcode('mapa_igrejas', 'cc_mapa_shortcode');
 function cc_missas_natal_cta_shortcode($atts) {
     $atts = shortcode_atts([
         'url_mapa' => home_url('/mapa-comunidades/'),
-        'texto' => 'Veja a lista de Missas de Natal',
+        'texto' => 'Missas de Natal e Fim de Ano',
     ], $atts, 'cta_missas_natal');
 
     $url_mapa = esc_url_raw($atts['url_mapa']);
