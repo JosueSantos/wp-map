@@ -31,7 +31,7 @@ function cc_get_alteracoes_do_usuario($user_id, $filtros = [], $paginacao = []) 
     $table = $wpdb->prefix . 'mapa_alteracoes';
     $paroquia_id = (int) get_user_meta($user_id, 'cc_paroquia_id', true);
     $observadas_ids = cc_listar_comunidades_observadas_ids($user_id);
-    $is_admin = user_can($user_id, 'manage_options');
+    $is_gestor = cc_user_can_manage_locations($user_id);
 
     $query = "
         SELECT a.id, a.comunidade_id, p.post_title AS comunidade_nome, u.display_name AS usuario_nome, a.created_at, a.dados_json,
@@ -51,7 +51,7 @@ function cc_get_alteracoes_do_usuario($user_id, $filtros = [], $paginacao = []) 
 
     $params = [];
 
-    if (!$is_admin) {
+    if (!$is_gestor) {
         $conds = ['a.user_id = %d'];
         $params[] = (int) $user_id;
 

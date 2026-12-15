@@ -691,7 +691,7 @@ function cc_api_listar_alteracoes($request = null) {
     }
 
     $user_id = get_current_user_id();
-    $is_admin = current_user_can('manage_options');
+    $is_gestor = cc_user_can_manage_locations();
     $paroquia_id = (int) get_user_meta($user_id, 'cc_paroquia_id', true);
     $observadas_ids = function_exists('cc_listar_comunidades_observadas_ids')
         ? cc_listar_comunidades_observadas_ids($user_id)
@@ -718,7 +718,7 @@ function cc_api_listar_alteracoes($request = null) {
 
     $params = [];
 
-    if (!$is_admin) {
+    if (!$is_gestor) {
         $conds = ['a.user_id = %d'];
         $params[] = $user_id;
 

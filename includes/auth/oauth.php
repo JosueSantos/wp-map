@@ -155,7 +155,11 @@ function cc_upsert_social_user($user_data, $provider) {
         $user = get_user_by('id', $user_id);
     }
 
-    if (!in_array('administrator', (array) $user->roles, true)) {
+    $user_roles = (array) $user->roles;
+    if (
+        !in_array('administrator', $user_roles, true)
+        && !in_array(CC_ROLE_GESTOR_LOCAIS, $user_roles, true)
+    ) {
         $user->set_role(CC_ROLE_AGENTE_MAPA);
     }
 

@@ -3,6 +3,8 @@
 if (!defined('ABSPATH')) exit;
 
 const CC_ROLE_AGENTE_MAPA = 'agente_mapa';
+const CC_ROLE_GESTOR_LOCAIS = 'gestor_locais';
+const CC_CAP_GESTOR_LOCAIS = 'cc_manage_locations';
 
 $cc_auth_files = [
     __DIR__ . '/roles.php',
