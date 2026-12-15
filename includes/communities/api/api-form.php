@@ -18,7 +18,75 @@ add_action('rest_api_init', function () {
         }
     ]);
 
+    register_rest_route('mapa/v1', '/comunidade/(?P<id>\d+)/rascunho', [
+        'methods'  => 'POST',
+        'callback' => 'cc_api_salvar_comunidade_como_rascunho',
+        'permission_callback' => function ($request) {
+            if (!is_user_logged_in()) {
+                return new WP_Error('nao_autorizado', 'Login necessário', ['status' => 401]);
+            }
+
+            if (!cc_user_can_manage_locations()) {
+                return new WP_Error('permissao_negada', 'Você não tem permissão para arquivar locais.', ['status' => 403]);
+            }
+
+            $post = get_post((int) $request['id']);
+            if (!$post || $post->post_type !== 'comunidade') {
+                return new WP_Error('comunidade_nao_encontrada', 'Comunidade não encontrada.', ['status' => 404]);
+            }
+
+            if (!current_user_can('edit_post', $post->ID)) {
+                return new WP_Error('permissao_negada', 'Você não tem permissão para editar este local.', ['status' => 403]);
+            }
+
+            return true;
+        },
+    ]);
+
 });
+
+function cc_api_obter_dados_gestao_comunidade($post) {
+    global $wpdb;
+
+    $criador = get_userdata((int) $post->post_author);
+    $table = $wpdb->prefix . 'mapa_alteracoes';
+    $historico = $wpdb->get_results(
+        $wpdb->prepare(
+            "SELECT a.id, a.user_id, a.dados_json, a.created_at, u.display_name AS usuario_nome
+            FROM $table a
+            LEFT JOIN {$wpdb->users} u ON u.ID = a.user_id
+            WHERE a.comunidade_id = %d
+            ORDER BY a.created_at DESC, a.id DESC
+            LIMIT 6",
+            $post->ID
+        ),
+        ARRAY_A
+    );
+
+    if ($wpdb->last_error) {
+        return new WP_Error('historico_indisponivel', 'Não foi possível carregar o histórico deste local.', ['status' => 500]);
+    }
+
+    $itens_historico = [];
+    foreach (array_slice($historico, 0, 5) as $index => $alteracao) {
+        $anterior = $historico[$index + 1]['dados_json'] ?? '';
+        $mudancas = cc_minha_conta_analisar_alteracao($anterior, $alteracao['dados_json']);
+
+        $itens_historico[] = [
+            'usuario' => $alteracao['usuario_nome'] ?: __('Usuário removido', 'cadastro-comunidades'),
+            'data' => mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $alteracao['created_at']),
+            'mudancas' => array_slice($mudancas, 0, 6),
+            'total_mudancas' => count($mudancas),
+        ];
+    }
+
+    return [
+        'criador' => $criador ? $criador->display_name : __('Usuário removido', 'cadastro-comunidades'),
+        'criado_em' => mysql2date(get_option('date_format') . ' ' . get_option('time_format'), $post->post_date),
+        'status' => $post->post_status,
+        'historico' => $itens_historico,
+    ];
+}
 
 function cc_api_normalizar_dados_comunidade($request) {
 
@@ -182,6 +250,13 @@ function cc_api_obter_comunidade_para_edicao($request) {
         return new WP_Error('comunidade_nao_encontrada', 'Comunidade não encontrada.', ['status' => 404]);
     }
 
+    $dados_gestao = cc_user_can_manage_locations()
+        ? cc_api_obter_dados_gestao_comunidade($post)
+        : null;
+    if (is_wp_error($dados_gestao)) {
+        return $dados_gestao;
+    }
+
     $tipo_terms = wp_get_post_terms($comunidade_id, 'tipo_comunidade', ['fields' => 'ids']);
 
     $eventos_query = get_posts([
@@ -267,6 +342,42 @@ function cc_api_obter_comunidade_para_edicao($request) {
         'contatos' => get_post_meta($comunidade_id, 'contatos', true) ?: [],
         'eventos' => $eventos,
         'imagem_url' => get_the_post_thumbnail_url($comunidade_id, 'medium') ?: '',
+        'gestao_local' => $dados_gestao,
+    ]);
+}
+
+function cc_api_salvar_comunidade_como_rascunho($request) {
+    $comunidade_id = (int) $request['id'];
+    $post = get_post($comunidade_id);
+    $resultado = wp_update_post([
+        'ID' => $comunidade_id,
+        'post_status' => 'draft',
+    ], true);
+
+    if (is_wp_error($resultado)) {
+        return $resultado;
+    }
+
+    if (!$resultado) {
+        return new WP_Error('rascunho_nao_salvo', 'Não foi possível salvar o local como rascunho.', ['status' => 500]);
+    }
+
+    $paroquia_id = (int) get_post_meta($comunidade_id, 'parent_paroquia', true);
+    if (false === cc_registrar_alteracao($comunidade_id, $paroquia_id, [
+        'acao' => 'rascunho',
+        'post_status' => 'draft',
+    ])) {
+        return new WP_Error(
+            'historico_nao_salvo',
+            'O local foi salvo como rascunho, mas não foi possível registrar essa ação no histórico.',
+            ['status' => 500]
+        );
+    }
+
+    return rest_ensure_response([
+        'status' => 'draft',
+        'comunidade_id' => $comunidade_id,
+        'nome' => $post->post_title,
     ]);
 }
 

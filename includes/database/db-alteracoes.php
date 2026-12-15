@@ -47,7 +47,7 @@ function cc_registrar_alteracao($comunidade_id, $paroquia_id, $dados_json) {
 
     $table = $wpdb->prefix . 'mapa_alteracoes';
 
-    $wpdb->insert($table, [
+    return $wpdb->insert($table, [
         'comunidade_id' => intval($comunidade_id),
         'paroquia_id'   => intval($paroquia_id),
         'user_id'       => get_current_user_id(),

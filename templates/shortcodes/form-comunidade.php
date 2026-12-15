@@ -34,6 +34,27 @@
 
     <div id="mapa-form-content" class="space-y-5">
     <p id="mapa-user-greeting" class="text-lg text-gray-700 font-medium hidden"></p>
+    <section id="mapa-gestao-local" class="hidden rounded-2xl border border-amber-300 bg-amber-50 p-4 sm:p-6 space-y-4" aria-labelledby="mapa-gestao-local-titulo">
+        <div>
+            <h3 id="mapa-gestao-local-titulo" class="text-lg font-semibold text-amber-950">Gestão do local</h3>
+            <p class="text-sm text-amber-900">Informações administrativas e histórico recente.</p>
+        </div>
+        <dl class="grid gap-2 text-sm text-gray-800 sm:grid-cols-2">
+            <div><dt class="font-semibold">Criado por</dt><dd id="mapa-gestao-criador">—</dd></div>
+            <div><dt class="font-semibold">Data de criação</dt><dd id="mapa-gestao-criado-em">—</dd></div>
+            <div><dt class="font-semibold">Situação</dt><dd id="mapa-gestao-status">—</dd></div>
+        </dl>
+        <div>
+            <h4 class="font-semibold text-gray-800">Últimas 5 alterações</h4>
+            <ul id="mapa-gestao-historico" class="mt-2 space-y-2 text-sm text-gray-700"></ul>
+        </div>
+        <div class="space-y-2">
+            <button type="button" id="mapa-salvar-rascunho-btn" class="rounded-xl border border-amber-700 bg-white px-4 py-2.5 font-semibold text-amber-900 hover:bg-amber-100">
+                Salvar como Rascunho
+            </button>
+            <p id="mapa-gestao-feedback" class="hidden text-sm" role="status" aria-live="polite"></p>
+        </div>
+    </section>
     <div class="sticky top-8 z-20 bg-white/95 backdrop-blur-sm py-3 border-b border-gray-100 rounded-xl px-2 shadow-sm">
         <div class="space-y-2">
             <h2 class="text-2xl font-bold text-gray-800">Cadastrar</h2>

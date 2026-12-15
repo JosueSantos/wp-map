@@ -22,6 +22,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     mapaIniciarEtapasDoFormulario();
     mapaIniciarValidadorImagem();
     mapaInitAtividadesUI();
+    document.getElementById('mapa-salvar-rascunho-btn')?.addEventListener('click', mapaSalvarComoRascunho);
 
     await mapaPreencherFormularioEdicao();
 });
@@ -111,6 +112,7 @@ async function mapaPreencherFormularioEdicao() {
         }
 
         mapaAplicarDadosDaComunidade(dados);
+        mapaRenderizarGestaoLocal(dados.gestao_local);
         mapaMostrarFeedback('Você está editando este local. Ajuste os campos e salve.', 'info');
 
         const titulo = document.querySelector('#secao-etapa-1 h3');
@@ -122,6 +124,100 @@ async function mapaPreencherFormularioEdicao() {
         mapaMostrarFeedback(error.message || 'Falha ao carregar dados de edição.', 'erro');
     } finally {
         mapaDefinirEstadoCarregamentoEdicao(false);
+    }
+}
+
+function mapaRenderizarGestaoLocal(gestao) {
+    const bloco = document.getElementById('mapa-gestao-local');
+    if (!bloco || !gestao) return;
+
+    document.getElementById('mapa-gestao-criador').textContent = gestao.criador || '—';
+    document.getElementById('mapa-gestao-criado-em').textContent = gestao.criado_em || '—';
+    document.getElementById('mapa-gestao-status').textContent = gestao.status === 'draft' ? 'Rascunho (fora do site)' : 'Publicado';
+
+    const botaoRascunho = document.getElementById('mapa-salvar-rascunho-btn');
+    if (gestao.status === 'draft' && botaoRascunho) {
+        botaoRascunho.disabled = true;
+        botaoRascunho.textContent = 'Local já está como Rascunho';
+    }
+
+    const historico = document.getElementById('mapa-gestao-historico');
+    historico.replaceChildren();
+
+    if (!Array.isArray(gestao.historico) || gestao.historico.length === 0) {
+        const vazio = document.createElement('li');
+        vazio.textContent = 'Ainda não há alterações registradas.';
+        historico.appendChild(vazio);
+    } else {
+        gestao.historico.forEach((item) => {
+            const linha = document.createElement('li');
+            linha.className = 'rounded-lg border border-amber-200 bg-white p-3';
+
+            const autoria = document.createElement('p');
+            autoria.className = 'font-semibold text-gray-800';
+            autoria.textContent = `${item.usuario || 'Usuário removido'} — ${item.data || ''}`;
+            linha.appendChild(autoria);
+
+            const mudancas = document.createElement('ul');
+            mudancas.className = 'mt-1 list-inside list-disc';
+            (item.mudancas || []).forEach((mudanca) => {
+                const detalhe = document.createElement('li');
+                detalhe.textContent = mudanca.primeiro_registro
+                    ? mudanca.mensagem
+                    : `${mudanca.tipo}: ${mudanca.campo} (${mudanca.antes} → ${mudanca.depois})`;
+                mudancas.appendChild(detalhe);
+            });
+
+            if ((item.total_mudancas || 0) > (item.mudancas || []).length) {
+                const restante = document.createElement('li');
+                restante.textContent = `e mais ${(item.total_mudancas || 0) - item.mudancas.length} alteração(ões).`;
+                mudancas.appendChild(restante);
+            }
+
+            linha.appendChild(mudancas);
+            historico.appendChild(linha);
+        });
+    }
+
+    bloco.classList.remove('hidden');
+}
+
+async function mapaSalvarComoRascunho() {
+    if (!comunidadeEditandoId) return;
+
+    const botao = document.getElementById('mapa-salvar-rascunho-btn');
+    const feedback = document.getElementById('mapa-gestao-feedback');
+    if (!botao || !feedback) return;
+
+    botao.disabled = true;
+    botao.textContent = 'Salvando...';
+    feedback.classList.remove('hidden', 'text-red-700', 'text-emerald-800');
+    feedback.textContent = '';
+
+    try {
+        const response = await fetch(`${MAPA_API.url}/${comunidadeEditandoId}/rascunho`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'X-WP-Nonce': MAPA_API.nonce
+            }
+        });
+        const resultado = await response.json();
+
+        if (!response.ok) {
+            throw new Error(resultado?.message || 'Não foi possível salvar o local como rascunho.');
+        }
+
+        document.getElementById('mapa-gestao-status').textContent = 'Rascunho (fora do site)';
+        botao.disabled = true;
+        botao.textContent = 'Salvo como Rascunho';
+        feedback.textContent = 'O local foi arquivado como rascunho e removido do site.';
+        feedback.classList.add('text-emerald-800');
+    } catch (error) {
+        botao.disabled = false;
+        botao.textContent = 'Salvar como Rascunho';
+        feedback.textContent = error.message || 'Falha ao salvar o rascunho.';
+        feedback.classList.add('text-red-700');
     }
 }
 
