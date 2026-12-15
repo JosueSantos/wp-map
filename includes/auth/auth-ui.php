@@ -31,6 +31,16 @@ function cc_render_auth_notice($notice) {
         'register_email_exists' => ['type' => 'error', 'message' => __('Este e-mail já está cadastrado. Faça login ou use outro e-mail.', 'cadastro-comunidades')],
         'register_error' => ['type' => 'error', 'message' => __('Não foi possível concluir seu cadastro agora. Tente novamente em instantes.', 'cadastro-comunidades')],
         'reset_ok' => ['type' => 'success', 'message' => __('Senha redefinida com sucesso. Agora você já pode entrar.', 'cadastro-comunidades')],
+        'forgot_session' => ['type' => 'error', 'message' => __('O formulário ficou desatualizado. Atualize a página e tente novamente.', 'cadastro-comunidades')],
+        'reset_session' => ['type' => 'error', 'message' => __('Esta página ficou aberta por muito tempo. Abra novamente o link recebido por e-mail.', 'cadastro-comunidades')],
+        'reset_link_invalid' => ['type' => 'error', 'message' => __('Este link não é mais válido. Solicite um novo link para redefinir sua senha.', 'cadastro-comunidades')],
+        'reset_password_short' => ['type' => 'error', 'message' => __('A nova senha precisa ter pelo menos 6 caracteres.', 'cadastro-comunidades')],
+        'reset_password_mismatch' => ['type' => 'error', 'message' => __('As senhas não coincidem. Confira e tente novamente.', 'cadastro-comunidades')],
+        'password_session' => ['type' => 'error', 'message' => __('Sua sessão expirou. Atualize a página e tente novamente.', 'cadastro-comunidades')],
+        'password_current_invalid' => ['type' => 'error', 'message' => __('A senha atual não confere. Verifique e tente novamente.', 'cadastro-comunidades')],
+        'password_short' => ['type' => 'error', 'message' => __('A nova senha precisa ter pelo menos 6 caracteres.', 'cadastro-comunidades')],
+        'password_mismatch' => ['type' => 'error', 'message' => __('As senhas não coincidem. Confira e tente novamente.', 'cadastro-comunidades')],
+        'password_changed' => ['type' => 'success', 'message' => __('Senha alterada com sucesso.', 'cadastro-comunidades')],
     ];
 
     if (empty($notice_map[$notice])) return '';

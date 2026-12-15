@@ -141,3 +141,7 @@ O mapa também oferece **Exportar CSV**, incluindo todos os locais do resultado 
 - O mapa principal agora agrupa pinos próximos com `Leaflet.markercluster`.
 - No cadastro de comunidades, o campo **Tipo do Local** prioriza **Capela** e **Igreja Matriz** no topo.
 - No cadastro de contatos, os rótulos dos tipos agora iniciam com maiúscula (ex.: Telefone, Site).
+
+## Diagnóstico de recuperação de senha
+
+Se o link não chegar, a tela informa um código de atendimento. Procure esse código nos logs de erro do PHP/servidor e verifique o campo `stage` para identificar a etapa que falhou. O registro não inclui o e-mail do usuário. O estágio `mail_accepted_by_wordpress` significa que o WordPress aceitou o envio, mas não confirma a entrega; nesse caso, verifique também os registros do serviço de e-mail/SMTP.

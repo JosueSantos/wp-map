@@ -462,6 +462,7 @@ function cc_shortcode_minha_conta_mapa($atts = []) {
         <section id="sec-locais-cadastrados" class="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8">
             <h3 class="text-2xl font-bold text-gray-800"><?php esc_html_e('Minha Conta', 'cadastro-comunidades'); ?></h3>
             <p class="text-gray-600 mt-1"><?php esc_html_e('Aqui você atualiza seus dados e acompanha seus locais registrados.', 'cadastro-comunidades'); ?></p>
+            <?php echo cc_render_auth_notice(sanitize_text_field(wp_unslash($_GET['cc_auth_notice'] ?? ''))); ?>
 
             <form method="post" class="mt-5 grid md:grid-cols-2 gap-4">
                 <div>

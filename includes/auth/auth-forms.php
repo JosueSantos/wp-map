@@ -136,20 +136,33 @@ function cc_handle_custom_auth_forms() {
 
     if ($action === 'forgot_password') {
         if (!isset($_POST['cc_forgot_password_nonce']) || !wp_verify_nonce($_POST['cc_forgot_password_nonce'], 'cc_forgot_password')) {
-            wp_die(__('Nonce inválido na recuperação de senha.', 'cadastro-comunidades'));
+            $reference = substr(str_replace('-', '', wp_generate_uuid4()), 0, 12);
+            cc_log_password_reset_attempt($reference, 'form_nonce_invalid');
+            $redirect_url = cc_get_auth_page_url('esqueci-senha', '/esqueci-senha');
+            wp_safe_redirect(add_query_arg([
+                'cc_auth_notice' => 'forgot_session',
+                'cc_auth_reference' => $reference,
+            ], $redirect_url));
+            exit;
         }
 
         $email = sanitize_email($_POST['email'] ?? '');
         $redirect_url = cc_get_auth_page_url('esqueci-senha', '/esqueci-senha');
         $notice = 'forgot_sent';
+        $reference = '';
 
         if (!$email || !is_email($email)) {
             $notice = 'forgot_error';
         } else {
+            $reference = substr(str_replace('-', '', wp_generate_uuid4()), 0, 12);
             $user = get_user_by('email', $email);
-            if ($user) {
+            if (!$user) {
+                cc_log_password_reset_attempt($reference, 'account_not_found');
+            } else {
                 $key = get_password_reset_key($user);
-                if (!is_wp_error($key)) {
+                if (is_wp_error($key)) {
+                    cc_log_password_reset_attempt($reference, 'key_generation_failed', $key->get_error_code());
+                } else {
                     $reset_url = add_query_arg([
                         'login' => $user->user_login,
                         'key' => $key,
@@ -161,42 +174,61 @@ function cc_handle_custom_auth_forms() {
                         $reset_url
                     );
 
-                    wp_mail($user->user_email, __('Redefinição de senha - Mapa', 'cadastro-comunidades'), $message);
+                    if (wp_mail($user->user_email, __('Redefinição de senha - Mapa', 'cadastro-comunidades'), $message)) {
+                        cc_log_password_reset_attempt($reference, 'mail_accepted_by_wordpress');
+                    } else {
+                        cc_log_password_reset_attempt($reference, 'mail_send_failed');
+                    }
                 }
             }
         }
 
-        wp_safe_redirect(add_query_arg('cc_auth_notice', $notice, $redirect_url));
+        $redirect_args = ['cc_auth_notice' => $notice];
+        if ($reference) {
+            $redirect_args['cc_auth_reference'] = $reference;
+        }
+        wp_safe_redirect(add_query_arg($redirect_args, $redirect_url));
         exit;
     }
 
     if ($action === 'reset_password') {
-        if (!isset($_POST['cc_reset_password_nonce']) || !wp_verify_nonce($_POST['cc_reset_password_nonce'], 'cc_reset_password')) {
-            wp_die(__('Nonce inválido na redefinição de senha.', 'cadastro-comunidades'));
-        }
-
         $login = sanitize_text_field(wp_unslash($_POST['login'] ?? ''));
         $key = sanitize_text_field(wp_unslash($_POST['key'] ?? ''));
-        $new_password = (string) ($_POST['nova_senha'] ?? '');
-        $new_password_confirm = (string) ($_POST['confirmar_nova_senha'] ?? '');
 
-        $user = check_password_reset_key($key, $login);
-        if (is_wp_error($user)) {
-            wp_die(__('Link de redefinição inválido ou expirado.', 'cadastro-comunidades'));
+        if (!isset($_POST['cc_reset_password_nonce']) || !wp_verify_nonce($_POST['cc_reset_password_nonce'], 'cc_reset_password')) {
+            $notice = 'reset_session';
+        } else {
+            $user = check_password_reset_key($key, $login);
+            if (is_wp_error($user)) {
+                $notice = 'reset_link_invalid';
+            } else {
+                $new_password = (string) ($_POST['nova_senha'] ?? '');
+                $new_password_confirm = (string) ($_POST['confirmar_nova_senha'] ?? '');
+
+                if (strlen($new_password) < 6) {
+                    $notice = 'reset_password_short';
+                } elseif ($new_password !== $new_password_confirm) {
+                    $notice = 'reset_password_mismatch';
+                } else {
+                    reset_password($user, $new_password);
+                    wp_safe_redirect(add_query_arg('cc_auth_notice', 'reset_ok', cc_get_auth_page_url('login', '/login')));
+                    exit;
+                }
+            }
         }
 
-        if (strlen($new_password) < 6 || $new_password !== $new_password_confirm) {
-            wp_die(__('As senhas devem coincidir e ter pelo menos 6 caracteres.', 'cadastro-comunidades'));
-        }
-
-        reset_password($user, $new_password);
-        wp_safe_redirect(add_query_arg('cc_auth_notice', 'reset_ok', cc_get_auth_page_url('login', '/login')));
+        wp_safe_redirect(add_query_arg([
+            'login' => $login,
+            'key' => $key,
+            'cc_auth_notice' => $notice,
+        ], cc_get_auth_page_url('redefinir-senha', '/redefinir-senha')));
         exit;
     }
 
     if ($action === 'change_password' && is_user_logged_in()) {
         if (!isset($_POST['cc_change_password_nonce']) || !wp_verify_nonce($_POST['cc_change_password_nonce'], 'cc_change_password')) {
-            wp_die(__('Nonce inválido na alteração de senha.', 'cadastro-comunidades'));
+            wp_safe_redirect(add_query_arg('cc_auth_notice', 'password_session', cc_get_auth_page_url('alterar-senha', '/alterar-senha')));
+            exit;
         }
 
         $user = wp_get_current_user();
@@ -205,18 +237,21 @@ function cc_handle_custom_auth_forms() {
         $new_password_confirm = (string) ($_POST['confirmar_nova_senha'] ?? '');
 
         if (!wp_check_password($current_password, $user->user_pass, $user->ID)) {
-            wp_die(__('Senha atual inválida.', 'cadastro-comunidades'));
+            $notice = 'password_current_invalid';
+        } elseif (strlen($new_password) < 6) {
+            $notice = 'password_short';
+        } elseif ($new_password !== $new_password_confirm) {
+            $notice = 'password_mismatch';
+        } else {
+            wp_set_password($new_password, $user->ID);
+            wp_set_current_user($user->ID);
+            wp_set_auth_cookie($user->ID, true);
+
+            wp_safe_redirect(add_query_arg('cc_auth_notice', 'password_changed', cc_get_auth_page_url('minha-conta', '/minha-conta')));
+            exit;
         }
 
-        if (strlen($new_password) < 6 || $new_password !== $new_password_confirm) {
-            wp_die(__('As senhas devem coincidir e ter pelo menos 6 caracteres.', 'cadastro-comunidades'));
-        }
-
-        wp_set_password($new_password, $user->ID);
-        wp_set_current_user($user->ID);
-        wp_set_auth_cookie($user->ID, true);
-
-        wp_safe_redirect(add_query_arg('cc_auth_notice', 'password_changed', cc_get_auth_page_url('minha-conta', '/minha-conta')));
+        wp_safe_redirect(add_query_arg('cc_auth_notice', $notice, cc_get_auth_page_url('alterar-senha', '/alterar-senha')));
         exit;
     }
 
@@ -233,6 +268,20 @@ function cc_handle_custom_auth_forms() {
     }
 }
 add_action('init', 'cc_handle_custom_auth_forms');
+
+function cc_log_password_reset_attempt($reference, $stage, $error_code = '') {
+    $entry = sprintf(
+        '[cadastro-comunidades] password_reset reference=%s stage=%s',
+        sanitize_key($reference),
+        sanitize_key($stage)
+    );
+
+    if ($error_code !== '') {
+        $entry .= ' error=' . sanitize_key($error_code);
+    }
+
+    error_log($entry);
+}
 
 function cc_handle_logout() {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['cc_auth_action'])) return;
