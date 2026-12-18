@@ -218,8 +218,10 @@ function cc_api_mapa_filtros() {
                 if (
                     cc_mapa_tipo_evento_corresponde($slug_evento, 'missa')
                     && get_post_meta($evento_id, 'frequencia', true) === 'anual'
-                    && (int) get_post_meta($evento_id, 'dia_mes', true) === 1
-                    && (int) get_post_meta($evento_id, 'mes', true) === 1
+                    && (
+                        ((int) get_post_meta($evento_id, 'dia_mes', true) === 31 && (int) get_post_meta($evento_id, 'mes', true) === 12)
+                        || ((int) get_post_meta($evento_id, 'dia_mes', true) === 1 && (int) get_post_meta($evento_id, 'mes', true) === 1)
+                    )
                 ) {
                     $tem_missas_ano_novo = true;
                 }
@@ -744,18 +746,26 @@ function cc_evento_ocorre_no_periodo($evento_id, $periodo = 'hoje', $data_param 
 
     if ($periodo === 'natal') {
         return $frequencia === 'anual'
+            && (int) get_post_meta($evento_id, 'mes', true) === 12
+            && in_array((int) get_post_meta($evento_id, 'dia_mes', true), [24, 25], true);
+    }
+
+    if ($periodo === 'ano_novo') {
+        return $frequencia === 'anual'
+            && (
+                ((int) get_post_meta($evento_id, 'mes', true) === 12 && (int) get_post_meta($evento_id, 'dia_mes', true) === 31)
+                || ((int) get_post_meta($evento_id, 'mes', true) === 1 && (int) get_post_meta($evento_id, 'dia_mes', true) === 1)
+            );
+    }
+
+    if ($periodo === 'natal_fim_ano') {
+        return $frequencia === 'anual'
             && (
                 ((int) get_post_meta($evento_id, 'mes', true) === 12
                     && in_array((int) get_post_meta($evento_id, 'dia_mes', true), [24, 25, 31], true))
                 || ((int) get_post_meta($evento_id, 'mes', true) === 1
                     && (int) get_post_meta($evento_id, 'dia_mes', true) === 1)
             );
-    }
-
-    if ($periodo === 'ano_novo') {
-        return $frequencia === 'anual'
-            && (int) get_post_meta($evento_id, 'mes', true) === 1
-            && (int) get_post_meta($evento_id, 'dia_mes', true) === 1;
     }
 
     return cc_evento_ocorre_em_data($frequencia, $evento_id, $data_base);
