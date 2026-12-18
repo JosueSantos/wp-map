@@ -679,7 +679,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: min(100%, 680px);
+    width: min(100%, 250px);
+    max-width: 250px;
     aspect-ratio: 1 / 1;
     min-height: 0;
     height: auto;
@@ -781,7 +782,8 @@
 }
 @media (max-width: 600px) {
     .cc-banner-missas {
-        width: min(100%, 480px);
+        width: min(100%, 250px);
+        max-width: 250px;
         margin: .75rem auto;
         padding: clamp(.8rem, 4.5cqw, 1.25rem);
         background-position: center;
