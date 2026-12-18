@@ -64,3 +64,46 @@ function cc_missas_natal_cta_shortcode($atts) {
 }
 
 add_shortcode('cta_missas_natal', 'cc_missas_natal_cta_shortcode');
+
+
+function cc_missas_periodo_cta_shortcode($atts, $content = null, $tag = '') {
+    $configuracoes = [
+        'cta_missas_natal_dias' => [
+            'periodo' => 'natal',
+            'texto' => 'Missas de Natal',
+        ],
+        'cta_missas_ano_novo' => [
+            'periodo' => 'ano_novo',
+            'texto' => 'Missas de Ano Novo',
+        ],
+    ];
+
+    if (!isset($configuracoes[$tag])) {
+        return '';
+    }
+
+    $config = $configuracoes[$tag];
+    $atts = shortcode_atts([
+        'url_mapa' => home_url('/mapa-comunidades/'),
+        'texto' => $config['texto'],
+    ], $atts, $tag);
+
+    $url_mapa = esc_url_raw($atts['url_mapa']);
+    if ($url_mapa === '') {
+        return '';
+    }
+
+    wp_enqueue_style('cc-mapa-css', CC_URL . 'assets/css/mapa.css', [], filemtime(CC_PATH . 'assets/css/mapa.css'));
+
+    $url_mapa = add_query_arg('cc_filtro', $config['periodo'], $url_mapa) . '#mapa-igrejas';
+
+    return sprintf(
+        '<a class="cc-cta-missas-natal" href="%1$s" data-cc-mapa-filtro="%2$s">%3$s</a>',
+        esc_url($url_mapa),
+        esc_attr($config['periodo']),
+        esc_html($atts['texto'])
+    );
+}
+
+add_shortcode('cta_missas_natal_dias', 'cc_missas_periodo_cta_shortcode');
+add_shortcode('cta_missas_ano_novo', 'cc_missas_periodo_cta_shortcode');
