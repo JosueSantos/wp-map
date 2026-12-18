@@ -54,10 +54,10 @@ function cc_missas_natal_cta_shortcode($atts) {
 
     wp_enqueue_style('cc-mapa-css', CC_URL . 'assets/css/mapa.css', [], filemtime(CC_PATH . 'assets/css/mapa.css'));
 
-    $url_mapa = add_query_arg('cc_filtro', 'natal', $url_mapa) . '#mapa-igrejas';
+    $url_mapa = add_query_arg('cc_filtro', 'natal_fim_ano', $url_mapa) . '#mapa-igrejas';
 
     return sprintf(
-        '<a class="cc-cta-missas-natal" href="%1$s" data-cc-mapa-filtro="natal">%2$s</a>',
+        '<a class="cc-cta-missas-natal" href="%1$s" data-cc-mapa-filtro="natal_fim_ano">%2$s</a>',
         esc_url($url_mapa),
         esc_html($atts['texto'])
     );
