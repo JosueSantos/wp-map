@@ -73,8 +73,10 @@ function cc_render_missas_periodo_banner($atts, $config, $shortcode_tag) {
         ? sprintf(' style="--cc-banner-bg-image: url(&quot;%s&quot;);"', esc_attr($imagem))
         : '';
 
+    $classe_variacao = $config['periodo'] === 'ano_novo' ? ' cc-banner-missas--ano-novo' : '';
+
     return sprintf(
-        '<section class="cc-banner-missas" aria-label="%1$s"%2$s>
+        '<section class="cc-banner-missas%9$s" aria-label="%1$s"%2$s>
             <div class="cc-banner-missas__conteudo">
                 <p class="cc-banner-missas__subtitulo">%3$s</p>
                 <h2 class="cc-banner-missas__titulo">%4$s</h2>
@@ -89,7 +91,8 @@ function cc_render_missas_periodo_banner($atts, $config, $shortcode_tag) {
         esc_html($atts['descricao']),
         esc_url($url_mapa),
         esc_attr($config['periodo']),
-        esc_html($atts['texto'])
+        esc_html($atts['texto']),
+        esc_attr($classe_variacao)
     );
 }
 
