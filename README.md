@@ -126,7 +126,10 @@ GET /comunidades
 ### Shortcodes do mapa
 
 - `[mapa_igrejas]`: exibe o mapa e os filtros de comunidades.
-- `[cta_missas_natal]`: exibe o botão **Missas de Natal e Fim de Ano**. Ao ser usado na mesma página do mapa, aplica o filtro de 24, 25 e 31 de dezembro e 1º de janeiro e abre a aba Lista. O filtro de 1º de janeiro também aparece nas opções do mapa quando houver missas cadastradas nessa data. Se o mapa estiver em outra página, o botão navega para `/mapa-comunidades/`; personalize o destino com `[cta_missas_natal url_mapa="/minha-pagina-do-mapa/"]`.
+- `[cta_missas_natal]`: mantém o botão combinado **Missas de Natal e Fim de Ano** (24, 25 e 31/12 e 01/01).
+- `[cta_missas_natal_dias]`: filtra somente as missas de **24 e 25/12**.
+- `[cta_missas_ano_novo]`: filtra somente as missas de **31/12 e 01/01**.
+- Os três shortcodes aceitam `url_mapa="/minha-pagina-do-mapa/"` para definir a página do mapa e `texto="Texto do botão"` para personalizar o rótulo.
 
 O mapa também oferece **Exportar CSV**, incluindo todos os locais do resultado filtrado, seus endereços e atividades/horários.
 
