@@ -1007,11 +1007,11 @@ document.addEventListener("DOMContentLoaded", async function () {
         carregarComunidades();
     }
 
-    function aplicarFiltroMissasNatal(recarregar = true) {
+    function aplicarFiltroMissasPeriodo(periodo = 'natal_fim_ano', recarregar = true) {
         if (!filtroEventoPeriodoEl) return;
         limparFiltrosExceto();
-        const opcaoNatal = Array.from(filtroEventoPeriodoEl.options || []).find((option) => String(option.value || '').startsWith('natal|'));
-        if (opcaoNatal) filtroEventoPeriodoEl.value = opcaoNatal.value;
+        const opcaoPeriodo = Array.from(filtroEventoPeriodoEl.options || []).find((option) => String(option.value || '').startsWith(`${periodo}|`));
+        if (opcaoPeriodo) filtroEventoPeriodoEl.value = opcaoPeriodo.value;
         sincronizarFiltrosEventoPeriodo();
         atualizarCampoDataFiltro();
         state.viewMode = 'lista';
@@ -1116,10 +1116,11 @@ document.addEventListener("DOMContentLoaded", async function () {
             opcoes.push({ value: `semana|${missa.slug}`, label: 'Missa esta semana' });
             if (filtrosCompletos) opcoes.push({ value: `data|${missa.slug}`, label: 'Missa data específica' });
         }
-        opcoes.push({ value: `natal|${missa?.slug || 'missa'}`, label: 'Missas de Natal e Fim de Ano' });
+        opcoes.push({ value: `natal|${missa?.slug || 'missa'}`, label: 'Missas de Natal (24 e 25/12)' });
         if (missa && temMissasAnoNovo) {
-            opcoes.push({ value: `ano_novo|${missa.slug}`, label: 'Missas de Ano Novo (01/01)' });
+            opcoes.push({ value: `ano_novo|${missa.slug}`, label: 'Missas de Ano Novo (31/12 e 01/01)' });
         }
+        opcoes.push({ value: `natal_fim_ano|${missa?.slug || 'missa'}`, label: 'Missas de Natal e Fim de Ano' });
 
         const confissao = mapTipos['confissao'] || mapTipos['confissão'];
         if (confissao) {
@@ -1330,17 +1331,22 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     exportarCsvBtn?.addEventListener("click", exportarListaCsv);
 
-    window.addEventListener('cc:mapa-filtrar-natal', () => {
-        aplicarFiltroMissasNatal();
+    window.addEventListener('cc:mapa-filtrar-periodo-especial', (event) => {
+        const periodo = ['natal', 'ano_novo', 'natal_fim_ano'].includes(event.detail?.periodo)
+            ? event.detail.periodo
+            : 'natal_fim_ano';
+        aplicarFiltroMissasPeriodo(periodo);
         containerEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
     document.addEventListener('click', (event) => {
         if (!(event.target instanceof Element)) return;
-        const cta = event.target.closest('[data-cc-mapa-filtro="natal"]');
+        const cta = event.target.closest('[data-cc-mapa-filtro]');
         if (!cta || !document.getElementById('mapa-igrejas')) return;
+        const periodo = cta.getAttribute('data-cc-mapa-filtro');
+        if (!['natal', 'ano_novo', 'natal_fim_ano'].includes(periodo)) return;
         event.preventDefault();
-        window.dispatchEvent(new CustomEvent('cc:mapa-filtrar-natal'));
+        window.dispatchEvent(new CustomEvent('cc:mapa-filtrar-periodo-especial', { detail: { periodo } }));
     });
 
     limparBtn?.addEventListener("click", () => {
@@ -1381,8 +1387,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     atualizarModoVisualizacao();
 
     await carregarFiltros();
-    if (new URLSearchParams(window.location.search).get('cc_filtro') === 'natal') {
-        aplicarFiltroMissasNatal(false);
+    const filtroInicial = new URLSearchParams(window.location.search).get('cc_filtro');
+    if (['natal', 'ano_novo', 'natal_fim_ano'].includes(filtroInicial)) {
+        aplicarFiltroMissasPeriodo(filtroInicial, false);
     }
     atualizarCampoDataFiltro();
     await requestUserLocationIfNeeded();
