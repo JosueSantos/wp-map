@@ -129,7 +129,7 @@ GET /comunidades
 - `[cta_missas_natal]`: mantém o botão combinado **Missas de Natal e Fim de Ano** (24, 25 e 31/12 e 01/01).
 - `[cta_missas_natal_dias]`: filtra somente as missas de **24 e 25/12**.
 - `[cta_missas_ano_novo]`: filtra somente as missas de **31/12 e 01/01**.
-- Os três shortcodes aceitam `url_mapa="/minha-pagina-do-mapa/"` para definir a página do mapa e `texto="Texto do botão"` para personalizar o rótulo.
+- Os três shortcodes aceitam `url_mapa="/minha-pagina-do-mapa/"`. Os atributos `imagem`, `subtitulo`, `titulo` e `descricao` personalizam o banner; envie a imagem para a Biblioteca de Mídia do WordPress e informe sua URL em `imagem`. Sem imagem, o banner usa fundo vermelho. O atributo `url_mapa` define a página do mapa e `texto="Texto do botão"` para personalizar o rótulo.
 
 O mapa também oferece **Exportar CSV**, incluindo todos os locais do resultado filtrado, seus endereços e atividades/horários.
 
