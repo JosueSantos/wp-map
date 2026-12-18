@@ -722,3 +722,47 @@
     .cc-banner-missas__descricao { font-size: 1rem; }
     .cc-banner-missas__botao { width: 100%; border-width: 4px; padding: .95rem 1rem; font-size: .95rem; }
 }
+
+
+/* Variação de Ano Novo: identidade clara em dourado, preto e prata */
+.cc-banner-missas--ano-novo {
+    color: #292522;
+    background-color: #f4eee2;
+    background-image:
+        linear-gradient(180deg, rgba(255, 252, 245, .28), rgba(255, 250, 240, .18)),
+        var(--cc-banner-bg-image);
+    background-position: center;
+}
+.cc-banner-missas--ano-novo::before {
+    background: linear-gradient(90deg, rgba(255, 250, 239, .22), rgba(255, 255, 255, .08) 50%, rgba(255, 250, 239, .22));
+}
+.cc-banner-missas--ano-novo .cc-banner-missas__conteudo {
+    text-shadow: 0 1px 3px rgba(255, 255, 255, .35);
+}
+.cc-banner-missas--ano-novo .cc-banner-missas__subtitulo {
+    color: #292522;
+    border-bottom-color: #292522;
+}
+.cc-banner-missas--ano-novo .cc-banner-missas__titulo {
+    color: #bd913d;
+    text-shadow: 0 1px 1px rgba(255, 255, 255, .7);
+}
+.cc-banner-missas--ano-novo .cc-banner-missas__descricao {
+    color: #292522;
+}
+.cc-banner-missas--ano-novo .cc-banner-missas__botao {
+    border-color: #aeb0b2;
+    outline-color: rgba(255, 255, 255, .85);
+    background: linear-gradient(180deg, #77797b 0%, #252628 24%, #08090a 52%, #292a2c 76%, #77797b 100%);
+    box-shadow: 0 7px 0 #55585a, 0 12px 28px rgba(0, 0, 0, .28), inset 0 2px 8px rgba(255, 255, 255, .5);
+}
+.cc-banner-missas--ano-novo .cc-banner-missas__botao:hover,
+.cc-banner-missas--ano-novo .cc-banner-missas__botao:focus {
+    color: #fff;
+    filter: brightness(1.15);
+}
+@media (max-width: 600px) {
+    .cc-banner-missas--ano-novo {
+        background-position: center;
+    }
+}
