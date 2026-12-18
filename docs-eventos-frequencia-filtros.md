@@ -46,8 +46,10 @@ A rota `/wp-json/mapa/v1/comunidades` aceita:
 - `periodo=hoje`: considera a data atual.
 - `periodo=semana`: considera os próximos 7 dias da semana corrente (segunda a domingo), retornando evento se houver ocorrência em qualquer dia.
 - `periodo=data&data=YYYY-MM-DD`: considera a data selecionada.
-- `periodo=natal`: considera eventos anuais cadastrados para 24, 25 ou 31 de dezembro e 1º de janeiro. O CTA usa também `tipo_evento=missa`.
-- `periodo=ano_novo`: considera missas anuais cadastradas para 1º de janeiro. Essa opção só aparece no filtro quando há missas cadastradas nessa data.
+- `periodo=natal`: considera eventos anuais cadastrados para 24 e 25 de dezembro.
+- `periodo=ano_novo`: considera eventos anuais cadastrados para 31 de dezembro e 1º de janeiro.
+- `periodo=natal_fim_ano`: mantém o filtro combinado legado, considerando 24, 25 e 31 de dezembro e 1º de janeiro.
+- Os CTAs de Natal e Ano Novo aplicam também `tipo_evento=missa`. A opção Ano Novo aparece quando há missas cadastradas em 31/12 ou 01/01.
 
 Além disso, os filtros `tipo_evento`, `tipo_comunidade` e `tag` continuam aplicados normalmente.
 
@@ -68,7 +70,7 @@ Além disso, os filtros `tipo_evento`, `tipo_comunidade` e `tag` continuam aplic
 - **Missa de Ano Novo**:
   - no formulário, selecione `Missa de Ano Novo (31/12)`; os metadados persistidos serão `frequencia=anual`, `dia_mes=31`, `mes=12`.
 
-O mapa aceita o shortcode `[cta_missas_natal]` para exibir um botão **Missas de Natal e Fim de Ano** que aplica o filtro e abre a aba de lista. O filtro inclui 24, 25 e 31 de dezembro e 1º de janeiro. Por padrão, o botão aponta para `/mapa-comunidades/`; use `[cta_missas_natal url_mapa="/minha-pagina-do-mapa/"]` para alterar o destino. O mapa também inclui o botão **Exportar CSV**, que exporta todos os locais atualmente filtrados, com endereço, atividade e horário.
+O mapa aceita os shortcodes `[cta_missas_natal]` (filtro combinado legado), `[cta_missas_natal_dias]` (24 e 25/12) e `[cta_missas_ano_novo]` (31/12 e 01/01). Todos abrem a aba de lista e aceitam os atributos `url_mapa` e `texto`. O mapa também inclui o botão **Exportar CSV**, que exporta todos os locais atualmente filtrados, com endereço, atividade e horário.
 
 ## Observações de manutenção
 
