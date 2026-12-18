@@ -41,40 +41,84 @@ function cc_mapa_shortcode($atts) {
 
 add_shortcode('mapa_igrejas', 'cc_mapa_shortcode');
 
-function cc_missas_natal_cta_shortcode($atts) {
+/**
+ * Renderiza os banners de divulgação dos períodos especiais de missas.
+ */
+function cc_render_missas_periodo_banner($atts, $config, $shortcode_tag) {
     $atts = shortcode_atts([
         'url_mapa' => home_url('/mapa-comunidades/'),
-        'texto' => 'Missas de Natal e Fim de Ano',
-    ], $atts, 'cta_missas_natal');
+        'imagem' => '',
+        'subtitulo' => $config['subtitulo'],
+        'titulo' => $config['titulo'],
+        'descricao' => $config['descricao'],
+        'texto' => $config['texto'],
+    ], $atts, $shortcode_tag);
 
     $url_mapa = esc_url_raw($atts['url_mapa']);
     if ($url_mapa === '') {
         return '';
     }
 
-    wp_enqueue_style('cc-mapa-css', CC_URL . 'assets/css/mapa.css', [], filemtime(CC_PATH . 'assets/css/mapa.css'));
+    $imagem = esc_url_raw($atts['imagem']);
+    $url_mapa = add_query_arg('cc_filtro', $config['periodo'], $url_mapa) . '#mapa-igrejas';
 
-    $url_mapa = add_query_arg('cc_filtro', 'natal_fim_ano', $url_mapa) . '#mapa-igrejas';
+    wp_enqueue_style(
+        'cc-mapa-css',
+        CC_URL . 'assets/css/mapa.css',
+        [],
+        filemtime(CC_PATH . 'assets/css/mapa.css')
+    );
+
+    $style = $imagem !== ''
+        ? sprintf(' style="--cc-banner-bg-image: url(&quot;%s&quot;);"', esc_attr($imagem))
+        : '';
 
     return sprintf(
-        '<a class="cc-cta-missas-natal" href="%1$s" data-cc-mapa-filtro="natal_fim_ano">%2$s</a>',
+        '<section class="cc-banner-missas" aria-label="%1$s"%2$s>
+            <div class="cc-banner-missas__conteudo">
+                <p class="cc-banner-missas__subtitulo">%3$s</p>
+                <h2 class="cc-banner-missas__titulo">%4$s</h2>
+                <p class="cc-banner-missas__descricao">%5$s</p>
+                <a class="cc-banner-missas__botao" href="%6$s" data-cc-mapa-filtro="%7$s">%8$s</a>
+            </div>
+        </section>',
+        esc_attr(wp_strip_all_tags($atts['titulo'])),
+        $style,
+        esc_html($atts['subtitulo']),
+        esc_html($atts['titulo']),
+        esc_html($atts['descricao']),
         esc_url($url_mapa),
+        esc_attr($config['periodo']),
         esc_html($atts['texto'])
     );
 }
 
+function cc_missas_natal_cta_shortcode($atts) {
+    return cc_render_missas_periodo_banner($atts, [
+        'periodo' => 'natal_fim_ano',
+        'subtitulo' => 'Celebrações de 24 e 25 de dezembro',
+        'titulo' => 'Encontre as missas de Natal',
+        'descricao' => 'Confira os horários e locais das missas da Véspera de Natal e do dia de Natal.',
+        'texto' => 'Veja a lista de Missas de Natal',
+    ], 'cta_missas_natal');
+}
 add_shortcode('cta_missas_natal', 'cc_missas_natal_cta_shortcode');
-
 
 function cc_missas_periodo_cta_shortcode($atts, $content = null, $tag = '') {
     $configuracoes = [
         'cta_missas_natal_dias' => [
             'periodo' => 'natal',
-            'texto' => 'Missas de Natal',
+            'subtitulo' => 'Celebrações de 24 e 25 de dezembro',
+            'titulo' => 'Encontre as missas de Natal',
+            'descricao' => 'Confira os horários e locais das missas da Véspera de Natal e do dia de Natal.',
+            'texto' => 'Veja a lista de Missas de Natal',
         ],
         'cta_missas_ano_novo' => [
             'periodo' => 'ano_novo',
-            'texto' => 'Missas de Ano Novo',
+            'subtitulo' => 'Celebrações de 31 de dezembro e 1º de janeiro',
+            'titulo' => 'Encontre as missas de Ano Novo',
+            'descricao' => 'Confira os horários e locais das missas da Véspera de Ano Novo e do dia de Ano Novo.',
+            'texto' => 'Veja a lista de Missas de Ano Novo',
         ],
     ];
 
@@ -82,27 +126,7 @@ function cc_missas_periodo_cta_shortcode($atts, $content = null, $tag = '') {
         return '';
     }
 
-    $config = $configuracoes[$tag];
-    $atts = shortcode_atts([
-        'url_mapa' => home_url('/mapa-comunidades/'),
-        'texto' => $config['texto'],
-    ], $atts, $tag);
-
-    $url_mapa = esc_url_raw($atts['url_mapa']);
-    if ($url_mapa === '') {
-        return '';
-    }
-
-    wp_enqueue_style('cc-mapa-css', CC_URL . 'assets/css/mapa.css', [], filemtime(CC_PATH . 'assets/css/mapa.css'));
-
-    $url_mapa = add_query_arg('cc_filtro', $config['periodo'], $url_mapa) . '#mapa-igrejas';
-
-    return sprintf(
-        '<a class="cc-cta-missas-natal" href="%1$s" data-cc-mapa-filtro="%2$s">%3$s</a>',
-        esc_url($url_mapa),
-        esc_attr($config['periodo']),
-        esc_html($atts['texto'])
-    );
+    return cc_render_missas_periodo_banner($atts, $configuracoes[$tag], $tag);
 }
 
 add_shortcode('cta_missas_natal_dias', 'cc_missas_periodo_cta_shortcode');
