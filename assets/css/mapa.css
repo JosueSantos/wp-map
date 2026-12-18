@@ -854,3 +854,11 @@
         background-position: center;
     }
 }
+
+/* Oculta a exportação CSV em dispositivos móveis */
+@media (max-width: 600px) {
+    #mapa-igrejas #mapa-exportar-csv,
+    #mapa-igrejas .cc-exportar-csv {
+        display: none !important;
+    }
+}
