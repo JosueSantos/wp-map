@@ -96,10 +96,10 @@ function cc_render_missas_periodo_banner($atts, $config, $shortcode_tag) {
 function cc_missas_natal_cta_shortcode($atts) {
     return cc_render_missas_periodo_banner($atts, [
         'periodo' => 'natal_fim_ano',
-        'subtitulo' => 'Celebrações de 24 e 25 de dezembro',
-        'titulo' => 'Encontre as missas de Natal',
-        'descricao' => 'Confira os horários e locais das missas da Véspera de Natal e do dia de Natal.',
-        'texto' => 'Veja a lista de Missas de Natal',
+        'subtitulo' => 'Celebrações de Natal e Fim de Ano',
+        'titulo' => 'Encontre as missas de Natal e Ano Novo',
+        'descricao' => 'Confira os horários e locais das missas de 24 e 25 de dezembro e de 31 de dezembro e 1º de janeiro.',
+        'texto' => 'Veja a lista de Missas de Natal e Fim de Ano',
     ], 'cta_missas_natal');
 }
 add_shortcode('cta_missas_natal', 'cc_missas_natal_cta_shortcode');
