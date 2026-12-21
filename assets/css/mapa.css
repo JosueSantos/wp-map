@@ -812,6 +812,50 @@
     }
 }
 
+/* CTA compacto: a imagem fornecida no atributo imagem ocupa todo o botão. */
+.cc-banner-missas--botao {
+    display: block;
+    width: min(100%, 600px);
+    max-width: 600px;
+    aspect-ratio: 4 / 1;
+    height: auto;
+    min-height: 0;
+    margin: 1rem auto;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    background-color: transparent;
+    background-image: var(--cc-banner-bg-image);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    box-shadow: none;
+    text-decoration: none;
+    transition: filter .2s ease, transform .2s ease;
+}
+.cc-banner-missas--botao::before {
+    content: none;
+}
+.cc-banner-missas--botao:hover,
+.cc-banner-missas--botao:focus-visible {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+    text-decoration: none;
+}
+.cc-banner-missas--botao.cc-banner-missas--ano-novo {
+    background-image: var(--cc-banner-bg-image);
+}
+@media (max-width: 600px) {
+    .cc-banner-missas--botao {
+        width: 100%;
+        margin: .75rem auto;
+        border-radius: 999px;
+    }
+}
+
 /* Variação de Ano Novo: identidade clara em dourado, preto e prata */
 .cc-banner-missas--ano-novo {
     color: #292522;
