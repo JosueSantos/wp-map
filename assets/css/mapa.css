@@ -812,32 +812,32 @@
     }
 }
 
-/* CTAs compactos de Natal e Ano Novo: dimensões e tipografia padronizadas. */
+/* CTAs compactos de Natal e Ano Novo: tamanho reduzido e respiro nas laterais. */
 .cc-banner-missas.cc-banner-missas--botao {
     display: flex;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    width: min(100%, 440px);
-    max-width: 440px;
+    width: min(calc(100% - 32px), 320px);
+    max-width: 320px;
     min-height: 0;
     height: auto;
     aspect-ratio: 4 / 1;
-    margin: 1rem auto;
+    margin: 16px auto;
     padding: 0;
     overflow: hidden;
-    border: 0;
+    border: 2px solid rgba(255, 255, 255, .85);
     border-radius: 999px;
     background-color: transparent;
     background-image: var(--cc-banner-bg-image);
     background-position: center;
     background-size: 100% 100%;
     background-repeat: no-repeat;
-    box-shadow: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .16);
     text-align: center;
     text-decoration: none;
     line-height: 1;
-    transition: filter .2s ease;
+    transition: filter .2s ease, box-shadow .2s ease;
 }
 .cc-banner-missas.cc-banner-missas--botao::before {
     content: none;
@@ -853,11 +853,11 @@
     display: block;
     width: 100%;
     margin: 0;
-    padding: 0 1rem;
+    padding: 0 .75rem;
     box-sizing: border-box;
     color: #fff;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: clamp(15px, 2.8vw, 21px);
+    font-size: clamp(13px, 2.2vw, 17px);
     font-weight: 800;
     line-height: 1.12;
     text-align: center;
@@ -867,15 +867,19 @@
     color: #bd913d;
     text-shadow: 0 1px 2px rgba(255, 255, 255, .9);
 }
+.cc-banner-missas.cc-banner-missas--botao.cc-banner-missas--ano-novo {
+    border-color: #d6bd8a;
+}
 @media (max-width: 600px) {
     .cc-banner-missas.cc-banner-missas--botao {
-        width: min(100%, 440px);
-        max-width: 440px;
-        margin: .75rem auto;
+        width: calc(100% - 32px);
+        max-width: 320px;
+        margin: 14px auto;
+        border-width: 2px;
     }
     .cc-banner-missas__texto-botao {
-        font-size: clamp(14px, 4vw, 18px);
-        padding-inline: .75rem;
+        font-size: 14px;
+        padding-inline: .5rem;
     }
 }
 
