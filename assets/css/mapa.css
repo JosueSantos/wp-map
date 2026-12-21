@@ -856,6 +856,28 @@
     }
 }
 
+.cc-banner-missas--botao {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+.cc-banner-missas__texto-botao {
+    display: block;
+    width: 100%;
+    padding: .35rem 1rem;
+    box-sizing: border-box;
+    color: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: clamp(1rem, 3.2vw, 2rem);
+    font-weight: 800;
+    line-height: 1.12;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, .65);
+}
+.cc-banner-missas--ano-novo .cc-banner-missas__texto-botao {
+    color: #bd913d;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, .9);
+}
+
 /* Variação de Ano Novo: identidade clara em dourado, preto e prata */
 .cc-banner-missas--ano-novo {
     color: #292522;
