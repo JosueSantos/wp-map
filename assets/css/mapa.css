@@ -812,70 +812,71 @@
     }
 }
 
-/* CTA compacto: a imagem fornecida no atributo imagem ocupa todo o botão. */
-.cc-banner-missas--botao {
-    display: block;
-    width: min(100%, 600px);
-    max-width: 600px;
-    aspect-ratio: 4 / 1;
-    height: auto;
+/* CTAs compactos de Natal e Ano Novo: dimensões e tipografia padronizadas. */
+.cc-banner-missas.cc-banner-missas--botao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: min(100%, 440px);
+    max-width: 440px;
     min-height: 0;
+    height: auto;
+    aspect-ratio: 4 / 1;
     margin: 1rem auto;
     padding: 0;
+    overflow: hidden;
     border: 0;
     border-radius: 999px;
-    overflow: hidden;
     background-color: transparent;
     background-image: var(--cc-banner-bg-image);
     background-position: center;
-    background-size: cover;
+    background-size: 100% 100%;
     background-repeat: no-repeat;
     box-shadow: none;
+    text-align: center;
     text-decoration: none;
-    transition: filter .2s ease, transform .2s ease;
+    line-height: 1;
+    transition: filter .2s ease;
 }
-.cc-banner-missas--botao::before {
+.cc-banner-missas.cc-banner-missas--botao::before {
     content: none;
 }
-.cc-banner-missas--botao:hover,
-.cc-banner-missas--botao:focus-visible {
+.cc-banner-missas.cc-banner-missas--botao:hover,
+.cc-banner-missas.cc-banner-missas--botao:focus-visible {
     filter: brightness(1.06);
-    transform: translateY(-1px);
     outline: 2px solid currentColor;
     outline-offset: 3px;
     text-decoration: none;
 }
-.cc-banner-missas--botao.cc-banner-missas--ano-novo {
-    background-image: var(--cc-banner-bg-image);
-}
-@media (max-width: 600px) {
-    .cc-banner-missas--botao {
-        width: 100%;
-        margin: .75rem auto;
-        border-radius: 999px;
-    }
-}
-
-.cc-banner-missas--botao {
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-}
 .cc-banner-missas__texto-botao {
     display: block;
     width: 100%;
-    padding: .35rem 1rem;
+    margin: 0;
+    padding: 0 1rem;
     box-sizing: border-box;
     color: #fff;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: clamp(1rem, 3.2vw, 2rem);
+    font-size: clamp(15px, 2.8vw, 21px);
     font-weight: 800;
     line-height: 1.12;
+    text-align: center;
     text-shadow: 0 2px 5px rgba(0, 0, 0, .65);
 }
 .cc-banner-missas--ano-novo .cc-banner-missas__texto-botao {
     color: #bd913d;
     text-shadow: 0 1px 2px rgba(255, 255, 255, .9);
+}
+@media (max-width: 600px) {
+    .cc-banner-missas.cc-banner-missas--botao {
+        width: min(100%, 440px);
+        max-width: 440px;
+        margin: .75rem auto;
+    }
+    .cc-banner-missas__texto-botao {
+        font-size: clamp(14px, 4vw, 18px);
+        padding-inline: .75rem;
+    }
 }
 
 /* Variação de Ano Novo: identidade clara em dourado, preto e prata */
