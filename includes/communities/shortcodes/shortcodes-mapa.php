@@ -80,12 +80,13 @@ function cc_render_missas_periodo_banner($atts, $config, $shortcode_tag) {
     $tipo = remove_accents(strtolower(trim($atts['tipo'])));
     if (!empty($config['aceita_botao']) && $tipo === 'botao' && $imagem !== '') {
         return sprintf(
-            '<a class="cc-banner-missas cc-banner-missas--botao%1$s" href="%2$s" aria-label="%3$s" data-cc-mapa-filtro="%4$s"%5$s></a>',
+            '<a class="cc-banner-missas cc-banner-missas--botao%1$s" href="%2$s" aria-label="%3$s" data-cc-mapa-filtro="%4$s"%5$s><span class="cc-banner-missas__texto-botao">%6$s</span></a>',
             esc_attr($classe_variacao),
             esc_url($url_mapa),
             esc_attr(wp_strip_all_tags($atts['titulo'])),
             esc_attr($config['periodo']),
-            $style
+            $style,
+            esc_html($atts['texto'])
         );
     }
 
